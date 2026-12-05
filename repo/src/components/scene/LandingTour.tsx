@@ -37,6 +37,7 @@ if (typeof window !== "undefined") {
 export const LandingTour: React.FC = () => {
   const router = useRouter();
   const trackRef = useRef<HTMLDivElement>(null);
+  const progressFillRef = useRef<HTMLDivElement>(null);
   const activeStop = useScrollStore((s) => s.activeStop);
   const setProgress = useScrollStore((s) => s.setProgress);
 
@@ -63,6 +64,20 @@ export const LandingTour: React.FC = () => {
     setProgress(0);
   }, [setProgress]);
 
+  useEffect(() => {
+    const applyHeight = (p: number) => {
+      if (progressFillRef.current) {
+        const clamped = Math.max(0, Math.min(1, p));
+        progressFillRef.current.style.height = `${(clamped * 100).toFixed(2)}%`;
+      }
+    };
+    applyHeight(useScrollStore.getState().progress);
+    const unsub = useScrollStore.subscribe((state) => {
+      applyHeight(state.progress);
+    });
+    return unsub;
+  }, []);
+
   useGSAP(
     () => {
       if (!trackRef.current) return;
@@ -71,9 +86,8 @@ export const LandingTour: React.FC = () => {
         start: "top top",
         end: "bottom bottom",
         scrub: 0.35,
-        onUpdate: (self) => {
-          setProgress(self.progress);
-        },
+        onUpdate: (self) => setProgress(self.progress),
+        onRefresh: (self) => setProgress(self.progress),
       });
       return () => {
         trigger.kill();
@@ -102,28 +116,38 @@ export const LandingTour: React.FC = () => {
       <TourCanvas />
 
       <aside
-        aria-label="Loncat ke bagian halaman"
-        className="fixed right-5 top-1/2 -translate-y-1/2 z-20 hidden xl:flex flex-col items-end gap-1 pointer-events-auto"
+        aria-label="Indikator progres halaman"
+        className="fixed right-5 top-1/2 -translate-y-1/2 z-20 hidden md:flex items-center pointer-events-auto"
       >
-        <div className="bg-white/90 backdrop-blur-md border border-[var(--line-200)] rounded-xl p-1.5 flex flex-col gap-0.5 shadow-xs">
-          {TOUR_HUD_STOPS.map((stop, idx) => {
-            const isCurrent = idx === activeStop;
-            return (
-              <button
-                key={stop.short}
-                type="button"
-                onClick={() => scrollToStop(stop.p)}
-                className={cn(
-                  "flex items-center justify-end gap-2 px-2.5 py-1 rounded-lg text-xs transition-colors cursor-pointer",
-                  isCurrent
-                    ? "bg-[var(--brand-600)] text-white font-semibold"
-                    : "text-[var(--ink-500)] hover:text-[var(--brand-950)] hover:bg-[var(--bg-muted)]"
-                )}
-              >
-                <span>{stop.short}</span>
-              </button>
-            );
-          })}
+        <div
+          role="slider"
+          tabIndex={0}
+          aria-label="Loncat ke posisi halaman"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round((currentHud?.p ?? 0) * 100)}
+          onClick={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+            scrollToStop(ratio);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              scrollToStop(Math.min(1, (currentHud?.p ?? 0) + 0.12));
+            } else if (e.key === "ArrowUp") {
+              e.preventDefault();
+              scrollToStop(Math.max(0, (currentHud?.p ?? 0) - 0.12));
+            }
+          }}
+          className="px-2.5 py-1 cursor-pointer group"
+        >
+          <div className="w-[3px] h-60 rounded-full bg-[#071A3C]/22 overflow-hidden">
+            <div
+              ref={progressFillRef}
+              className="w-full h-0 bg-[#2D3643] rounded-full"
+            />
+          </div>
         </div>
       </aside>
 
