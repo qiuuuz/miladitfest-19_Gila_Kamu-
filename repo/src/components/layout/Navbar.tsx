@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { BlocorexLogo } from "./BlocorexLogo";
 import { useBlocorexStore } from "@/lib/blocorex-store";
 import { useStoreHydrated } from "@/lib/use-hydrated";
-import { isCommunityAdminRole, isPlatformStaffRole } from "@/domain/types";
+import { getRoleLabel, isCommunityAdminRole, isPlatformStaffRole } from "@/domain/types";
 
 const NAV_ITEMS = [
   { href: "/", label: "HOME", match: (p: string) => p === "/" },
@@ -27,9 +27,9 @@ export const Navbar: React.FC = () => {
 
   if (pathname.startsWith("/admin")) return null;
 
-  const rawUser = hydrated ? currentUser : null;
-  const user = rawUser && !isPlatformStaffRole(rawUser.role) ? rawUser : null;
+  const user = hydrated ? currentUser : null;
   const isOrganizer = isCommunityAdminRole(user?.role);
+  const isStaff = isPlatformStaffRole(user?.role);
 
   const handleLogout = () => {
     logout();
@@ -88,6 +88,9 @@ export const Navbar: React.FC = () => {
                             {user.name}
                           </div>
                           <div className="text-xs text-[var(--ink-500)] truncate">{user.email}</div>
+                          <div className="text-[11px] font-semibold text-[var(--brand-600)] mt-0.5">
+                            {getRoleLabel(user.role)}
+                          </div>
                         </div>
                         {isOrganizer && (
                           <Link
@@ -96,6 +99,15 @@ export const Navbar: React.FC = () => {
                             className="block px-4 py-2 text-sm text-[var(--ink-900)] hover:bg-[var(--bg-muted)]"
                           >
                             Kelola komunitas
+                          </Link>
+                        )}
+                        {isStaff && (
+                          <Link
+                            href="/admin"
+                            onClick={() => setMenuOpen(false)}
+                            className="block px-4 py-2 text-sm text-[var(--ink-900)] hover:bg-[var(--bg-muted)]"
+                          >
+                            Panel Admin
                           </Link>
                         )}
                         <button
@@ -128,7 +140,7 @@ export const Navbar: React.FC = () => {
           <BlocorexLogo />
         </Link>
         <Link
-          href={user ? (isOrganizer ? "/dashboard" : "/masuk") : "/masuk"}
+          href={user ? (isStaff ? "/admin" : isOrganizer ? "/dashboard" : "/masuk") : "/masuk"}
           className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--brand-600)] text-white"
         >
           {user ? user.name.split(" ")[0] : "Masuk"}
@@ -150,7 +162,7 @@ export const Navbar: React.FC = () => {
           { href: "/event", label: "Event", icon: Calendar, active: pathname.startsWith("/event") },
           { href: "/faq", label: "FAQ", icon: HelpCircle, active: pathname.startsWith("/faq") },
           {
-            href: isOrganizer ? "/dashboard" : "/masuk",
+            href: isStaff ? "/admin" : isOrganizer ? "/dashboard" : "/masuk",
             label: "Akun",
             icon: User,
             active: pathname.startsWith("/masuk") || pathname.startsWith("/dashboard"),

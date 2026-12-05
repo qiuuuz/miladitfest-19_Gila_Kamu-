@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { useRouter } from "next/navigation";
 import {
   getTabId,
   REALTIME_CHANNEL_NAME,
@@ -12,20 +11,8 @@ import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { useToast } from "@/components/ui/Toast";
 
 export const RealtimeBridge: React.FC = () => {
-  const router = useRouter();
   const hydrateTabUser = useBlocorexStore((s) => s.hydrateTabUser);
   const { toast } = useToast();
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") {
-        e.preventDefault();
-        router.push("/admin");
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [router]);
 
   useEffect(() => {
     hydrateTabUser();

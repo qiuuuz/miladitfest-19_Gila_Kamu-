@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 236" width="100%" height="100%" role="img" aria-label="Alur Tur 3D Berbasis Scroll BlocoreX">
+  <defs>
+    <linearGradient id="trackBg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F8FBFF" />
+      <stop offset="50%" stop-color="#EFF6FF" />
+      <stop offset="100%" stop-color="#F8FBFF" />
+    </linearGradient>
+    <linearGradient id="progressFill" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0B63F6" />
+      <stop offset="55%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#10B981" />
+    </linearGradient>
+    <filter id="cardDrop" x="-10%" y="-15%" width="120%" height="135%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#071A3C" flood-opacity="0.06" />
+    </filter>
+  </defs>
+
+  <style>
+    .font-ui {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    }
+    @keyframes sweepBar {
+      0% { width: 60px; }
+      85% { width: 1056px; }
+      100% { width: 60px; }
+    }
+    @keyframes sweepKnob {
+      0% { transform: translateX(0px); }
+      85% { transform: translateX(996px); }
+      100% { transform: translateX(0px); }
+    }
+    .anim-bar {
+      animation: sweepBar 8s ease-in-out infinite;
+    }
+    .anim-knob {
+      animation: sweepKnob 8s ease-in-out infinite;
+    }
+  </style>
+
+  <g class="font-ui">
+    <rect x="1" y="1" width="1198" height="234" rx="22" fill="url(#trackBg)" stroke="#DCE6F5" stroke-width="2" />
+
+    <!-- Header -->
+    <text x="48" y="40" font-size="15" font-weight="800" fill="#071A3C">
+      ALUR TUR KAMERA 3D SCROLL-DRIVEN (GSAP ScrollTrigger + Lenis + Three.js)
+    </text>
+    <text x="1152" y="40" text-anchor="end" font-size="12" font-weight="700" fill="#0B63F6">
+      Progress: p = 0.00  →  1.00
+    </text>
+
+    <!-- Base Track Line -->
+    <rect x="72" y="74" width="1056" height="8" rx="4" fill="#DCE6F5" />
+    <!-- Animated Active Progress Bar -->
+    <rect x="72" y="74" width="60" height="8" rx="4" fill="url(#progressFill)" class="anim-bar" />
+
+    <!-- Moving Camera Scrubber Orb -->
+    <g transform="translate(132, 78)">
+      <g class="anim-knob">
+        <circle cx="0" cy="0" r="13" fill="#0B63F6" fill-opacity="0.2" />
+        <circle cx="0" cy="0" r="7.5" fill="#0B63F6" stroke="#FFFFFF" stroke-width="2.5" />
+      </g>
+    </g>
+
+    <!-- 6 Scroll Stop Cards -->
+    <g transform="translate(44, 108)">
+      <!-- Stop 1 -->
+      <g transform="translate(0, 0)">
+        <rect width="172" height="98" rx="16" fill="#FFFFFF" stroke="#DCE6F5" stroke-width="1.4" filter="url(#cardDrop)" />
+        <text x="16" y="26" font-size="11" font-weight="800" fill="#0B63F6">01 · p = 0.00</text>
+        <text x="16" y="48" font-size="14" font-weight="800" fill="#071A3C">Nusantara 3D</text>
+        <text x="16" y="68" font-size="11.5" fill="#475569">Peta ekstrusi Indonesia</text>
+        <text x="16" y="84" font-size="11.5" fill="#475569">&amp; pencarian cepat</text>
+      </g>
+
+      <!-- Stop 2 -->
+      <g transform="translate(188, 0)">
+        <rect width="172" height="98" rx="16" fill="#FFFFFF" stroke="#DCE6F5" stroke-width="1.4" filter="url(#cardDrop)" />
+        <text x="16" y="26" font-size="11" font-weight="800" fill="#0B63F6">02 · p = 0.12</text>
+        <text x="16" y="48" font-size="14" font-weight="800" fill="#071A3C">Pulau Sumatra</text>
+        <text x="16" y="68" font-size="11.5" fill="#475569">Zoom koridor barat,</text>
+        <text x="16" y="84" font-size="11.5" fill="#475569">pulau luar meredup</text>
+      </g>
+
+      <!-- Stop 3 -->
+      <g transform="translate(376, 0)">
+        <rect width="172" height="98" rx="16" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.6" filter="url(#cardDrop)" />
+        <text x="16" y="26" font-size="11" font-weight="800" fill="#0B63F6">03 · p = 0.24</text>
+        <text x="16" y="48" font-size="14" font-weight="800" fill="#071A3C">Provinsi Riau</text>
+        <text x="16" y="68" font-size="11.5" fill="#475569">Elevasi 3D biru Riau</text>
+        <text x="16" y="84" font-size="11.5" fill="#475569">&amp; pin Kota Pekanbaru</text>
+      </g>
+
+      <!-- Stop 4 -->
+      <g transform="translate(564, 0)">
+        <rect width="172" height="98" rx="16" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.6" filter="url(#cardDrop)" />
+        <text x="16" y="26" font-size="11" font-weight="800" fill="#0284C7">04 · p = 0.355</text>
+        <text x="16" y="48" font-size="14" font-weight="800" fill="#071A3C">Transisi Awan</text>
+        <text x="16" y="68" font-size="11.5" fill="#334155">Menembus tirai awan</text>
+        <text x="16" y="84" font-size="11.5" fill="#334155">menuju ruang kota 3D</text>
+      </g>
+
+      <!-- Stop 5 -->
+      <g transform="translate(752, 0)">
+        <rect width="172" height="98" rx="16" fill="#FFFFFF" stroke="#DCE6F5" stroke-width="1.4" filter="url(#cardDrop)" />
+        <text x="16" y="26" font-size="11" font-weight="800" fill="#059669">05 · p = 0.44–0.88</text>
+        <text x="16" y="48" font-size="14" font-weight="800" fill="#071A3C">Kota Pekanbaru</text>
+        <text x="16" y="68" font-size="11.5" fill="#475569">Orbit distrik 3D &amp; pin</text>
+        <text x="16" y="84" font-size="11.5" fill="#475569">komunitas interaktif</text>
+      </g>
+
+      <!-- Stop 6 -->
+      <g transform="translate(940, 0)">
+        <rect width="172" height="98" rx="16" fill="#FFFFFF" stroke="#DCE6F5" stroke-width="1.4" filter="url(#cardDrop)" />
+        <text x="16" y="26" font-size="11" font-weight="800" fill="#059669">06 · p = 1.00</text>
+        <text x="16" y="48" font-size="14" font-weight="800" fill="#071A3C">Panorama 360°</text>
+        <text x="16" y="68" font-size="11.5" fill="#475569">Agenda kegiatan aktif</text>
+        <text x="16" y="84" font-size="11.5" fill="#475569">&amp; ajakan kontribusi</text>
+      </g>
+    </g>
+  </g>
+</svg>

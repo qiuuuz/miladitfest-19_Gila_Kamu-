@@ -83,6 +83,7 @@ function emitRealtimeBroadcast(activity: RealtimeActivity) {
 
 interface BlocorexAppState {
   currentUser: UserProfile | null;
+  registeredUsers: UserProfile[];
   categories: Category[];
   communities: Community[];
   events: CommunityEvent[];
@@ -181,6 +182,7 @@ export const useBlocorexStore = create<BlocorexAppState>()(
   persist(
     (set, get) => ({
       currentUser: null,
+      registeredUsers: [],
       categories: SEED_CATEGORIES,
       communities: SEED_COMMUNITIES,
       events: SEED_EVENTS,
@@ -198,7 +200,7 @@ export const useBlocorexStore = create<BlocorexAppState>()(
 
       loginWithEmail: (email, name, requestedRole = "member") => {
         const lower = email.toLowerCase().trim();
-        const matchedPublic = SEED_USERS.find(
+        const matchedPublic = [...get().registeredUsers, ...SEED_USERS].find(
           (u) =>
             u.email.toLowerCase() === lower &&
             u.role !== "admin" &&
@@ -232,7 +234,10 @@ export const useBlocorexStore = create<BlocorexAppState>()(
           createdAt: new Date().toISOString(),
         };
         writeTabUser(created);
-        set({ currentUser: created });
+        set((s) => ({
+          currentUser: created,
+          registeredUsers: [...s.registeredUsers, created],
+        }));
         return created;
       },
 
@@ -624,6 +629,7 @@ export const useBlocorexStore = create<BlocorexAppState>()(
           get().currentUser
         );
         set({
+          registeredUsers: [],
           categories: SEED_CATEGORIES,
           communities: SEED_COMMUNITIES,
           events: SEED_EVENTS,
@@ -639,6 +645,7 @@ export const useBlocorexStore = create<BlocorexAppState>()(
       name: "blocorex-mvp-store-v2",
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
+        registeredUsers: state.registeredUsers,
         categories: state.categories,
         communities: state.communities,
         events: state.events,
