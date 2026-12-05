@@ -32,7 +32,7 @@ export default function AdminDashboardPage() {
   const communities = useBlocorexStore((s) => s.communities);
   const categories = useBlocorexStore((s) => s.categories);
   const events = useBlocorexStore((s) => s.events);
-  const joinRequests = useBlocorexStore((s) => s.joinRequests);
+  const eventRegistrations = useBlocorexStore((s) => s.eventRegistrations);
   const reports = useBlocorexStore((s) => s.reports);
   const realtimeLogs = useBlocorexStore((s) => s.realtimeLogs);
   const lastSyncedAt = useBlocorexStore((s) => s.lastSyncedAt);
@@ -58,7 +58,7 @@ export default function AdminDashboardPage() {
   const approvedCount = communities.filter((c) => c.status === "approved").length;
   const pendingCount = communities.filter((c) => c.status === "pending").length;
   const openReportsCount = reports.filter((r) => r.status === "open").length;
-  const respondedRequestsCount = joinRequests.filter((jr) => jr.status !== "pending").length;
+  const confirmedRegCount = eventRegistrations.filter((r) => r.status === "confirmed").length;
 
   const filteredCommunities = useMemo(() => {
     return communities.filter((c) => {
@@ -147,9 +147,9 @@ export default function AdminDashboardPage() {
               accent: "text-[var(--brand-600)]",
             },
             {
-              label: "Permintaan gabung",
-              val: String(joinRequests.length),
-              sub: `${respondedRequestsCount} sudah dibalas`,
+              label: "Pendaftar event",
+              val: String(eventRegistrations.length),
+              sub: `${confirmedRegCount} terkonfirmasi`,
               accent: "text-[var(--cyan-600)]",
             },
             {

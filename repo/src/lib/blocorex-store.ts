@@ -8,6 +8,8 @@ import type {
   CommunityEvent,
   CommunityStatus,
   ContentReport,
+  EventRegistration,
+  EventRegistrationStatus,
   JoinRequest,
   JoinRequestStatus,
   RealtimeActivity,
@@ -19,6 +21,7 @@ import { getRoleLabel } from "@/domain/types";
 import {
   SEED_CATEGORIES,
   SEED_COMMUNITIES,
+  SEED_EVENT_REGISTRATIONS,
   SEED_EVENTS,
   SEED_JOIN_REQUESTS,
   SEED_REPORTS,
@@ -87,6 +90,7 @@ interface BlocorexAppState {
   categories: Category[];
   communities: Community[];
   events: CommunityEvent[];
+  eventRegistrations: EventRegistration[];
   joinRequests: JoinRequest[];
   reports: ContentReport[];
   realtimeLogs: RealtimeActivity[];
@@ -98,6 +102,20 @@ interface BlocorexAppState {
   loginPlatformStaff: (email: string, password: string) => UserProfile | null;
   switchDemoRole: (role: UserRole) => void;
   logout: () => void;
+
+  submitEventRegistration: (input: {
+    eventId: string;
+    participantName: string;
+    contact: string;
+    notes?: string;
+    consentAccepted: boolean;
+  }) => EventRegistration | null;
+
+  updateEventRegistrationStatus: (
+    registrationId: string,
+    status: EventRegistrationStatus,
+    organizerNote?: string
+  ) => void;
 
   submitJoinRequest: (input: {
     communityId: string;
@@ -186,6 +204,7 @@ export const useBlocorexStore = create<BlocorexAppState>()(
       categories: SEED_CATEGORIES,
       communities: SEED_COMMUNITIES,
       events: SEED_EVENTS,
+      eventRegistrations: SEED_EVENT_REGISTRATIONS,
       joinRequests: SEED_JOIN_REQUESTS,
       reports: SEED_REPORTS,
       realtimeLogs: [],
@@ -293,6 +312,102 @@ export const useBlocorexStore = create<BlocorexAppState>()(
       logout: () => {
         writeTabUser(null);
         set({ currentUser: null });
+      },
+
+      submitEventRegistration: (input) => {
+        const state = get();
+        const ev = state.events.find((e) => e.id === input.eventId);
+        if (!ev || ev.status === "ended") return null;
+
+        const now = new Date().toISOString();
+        const user = state.currentUser;
+        const created: EventRegistration = {
+          id: `er-${Date.now()}`,
+          eventId: ev.id,
+          eventSlug: ev.slug,
+          eventTitle: ev.title,
+          communityId: ev.communityId,
+          communitySlug: ev.communitySlug,
+          communityName: ev.communityName,
+          userId: user?.id,
+          participantName: input.participantName.trim(),
+          contact: input.contact.trim(),
+          notes: input.notes?.trim() || undefined,
+          consentAccepted: input.consentAccepted,
+          status: "pending",
+          createdAt: now,
+          updatedAt: now,
+        };
+
+        const activity = makeActivity(
+          "event_registered",
+          `${created.participantName} mendaftar event "${ev.title}" (${ev.communityName})`,
+          user
+        );
+
+        set((s) => ({
+          eventRegistrations: [created, ...s.eventRegistrations],
+          events: s.events.map((item) =>
+            item.id === ev.id
+              ? { ...item, registeredCount: Math.min(item.capacity, item.registeredCount + 1) }
+              : item
+          ),
+          realtimeLogs: [activity, ...s.realtimeLogs].slice(0, 30),
+          lastSyncedAt: now,
+        }));
+        emitRealtimeBroadcast(activity);
+        return created;
+      },
+
+      updateEventRegistrationStatus: (registrationId, status, organizerNote) => {
+        const state = get();
+        const target = state.eventRegistrations.find((r) => r.id === registrationId);
+        if (!target) return;
+
+        const targetComm = state.communities.find((c) => c.id === target.communityId);
+        if (targetComm && targetComm.status !== "approved") return;
+
+        const now = new Date().toISOString();
+        const wasCancelled = target.status === "cancelled";
+        const willCancel = status === "cancelled";
+
+        const statusLabel =
+          status === "confirmed"
+            ? "dikonfirmasi"
+            : status === "cancelled"
+              ? "dibatalkan"
+              : "menunggu";
+        const activity = makeActivity(
+          "event_registration_updated",
+          `Pendaftaran event ${target.participantName} (${target.eventTitle}) ${statusLabel}`,
+          state.currentUser
+        );
+
+        set((s) => ({
+          eventRegistrations: s.eventRegistrations.map((r) =>
+            r.id === registrationId
+              ? {
+                  ...r,
+                  status,
+                  organizerNote: organizerNote ?? r.organizerNote,
+                  updatedAt: now,
+                }
+              : r
+          ),
+          events: s.events.map((ev) => {
+            if (ev.id !== target.eventId) return ev;
+            if (!wasCancelled && willCancel) {
+              return { ...ev, registeredCount: Math.max(0, ev.registeredCount - 1) };
+            }
+            if (wasCancelled && !willCancel) {
+              return { ...ev, registeredCount: Math.min(ev.capacity, ev.registeredCount + 1) };
+            }
+            return ev;
+          }),
+          realtimeLogs: [activity, ...s.realtimeLogs].slice(0, 30),
+          lastSyncedAt: now,
+        }));
+        emitRealtimeBroadcast(activity);
       },
 
       submitJoinRequest: (input) => {
@@ -633,6 +748,7 @@ export const useBlocorexStore = create<BlocorexAppState>()(
           categories: SEED_CATEGORIES,
           communities: SEED_COMMUNITIES,
           events: SEED_EVENTS,
+          eventRegistrations: SEED_EVENT_REGISTRATIONS,
           joinRequests: SEED_JOIN_REQUESTS,
           reports: SEED_REPORTS,
           realtimeLogs: [activity],
@@ -649,6 +765,7 @@ export const useBlocorexStore = create<BlocorexAppState>()(
         categories: state.categories,
         communities: state.communities,
         events: state.events,
+        eventRegistrations: state.eventRegistrations,
         joinRequests: state.joinRequests,
         reports: state.reports,
         realtimeLogs: state.realtimeLogs,

@@ -47,6 +47,8 @@ export type EventType =
 
 export type JoinRequestStatus = "pending" | "accepted" | "rejected";
 
+export type EventRegistrationStatus = "pending" | "confirmed" | "cancelled";
+
 export type ReportStatus = "open" | "resolved" | "dismissed";
 
 export interface UserProfile {
@@ -150,6 +152,25 @@ export interface JoinRequest {
   updatedAt: string;
 }
 
+export interface EventRegistration {
+  id: string;
+  eventId: string;
+  eventSlug: string;
+  eventTitle: string;
+  communityId: string;
+  communitySlug: string;
+  communityName: string;
+  userId?: string;
+  participantName: string;
+  contact: string;
+  notes?: string;
+  consentAccepted: boolean;
+  status: EventRegistrationStatus;
+  organizerNote?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ContentReport {
   id: string;
   targetType: "community" | "event";
@@ -172,6 +193,8 @@ export interface RealtimeActivity {
     | "community_moderated"
     | "join_submitted"
     | "join_updated"
+    | "event_registered"
+    | "event_registration_updated"
     | "report_submitted";
   message: string;
   actorRole: string;

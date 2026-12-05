@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
   ArrowRight,
   Calendar,
-  CheckCircle2,
   ChevronRight,
   Clock,
   Eye,
@@ -20,7 +19,6 @@ import {
   Phone,
   Share2,
   Target,
-  UserPlus,
   Users,
 } from "lucide-react";
 import { useBlocorexStore } from "@/lib/blocorex-store";
@@ -42,10 +40,10 @@ export default function CommunityProfilePage() {
   const communities = useBlocorexStore((s) => s.communities);
   const categories = useBlocorexStore((s) => s.categories);
   const events = useBlocorexStore((s) => s.events);
-  const joinRequests = useBlocorexStore((s) => s.joinRequests);
   const submitReport = useBlocorexStore((s) => s.submitReport);
 
-  const [activeTab, setActiveTab] = useState<"about" | "events" | "gallery" | "requests">("about");
+  const tabsSectionRef = useRef<HTMLDivElement>(null);
+  const [activeTab, setActiveTab] = useState<"about" | "events" | "gallery">("about");
   const [reportOpen, setReportOpen] = useState(false);
   const [reporterName, setReporterName] = useState("");
   const [reporterContact, setReporterContact] = useState("");
@@ -60,11 +58,6 @@ export default function CommunityProfilePage() {
   const communityEvents = useMemo(
     () => events.filter((e) => e.communityId === community?.id || e.communitySlug === slug),
     [events, community?.id, slug]
-  );
-
-  const myCommunityRequests = useMemo(
-    () => joinRequests.filter((jr) => jr.communitySlug === slug),
-    [joinRequests, slug]
   );
 
   const canPreviewUnapproved = Boolean(
@@ -230,14 +223,18 @@ export default function CommunityProfilePage() {
 
             <div className="lg:col-span-3 flex flex-col gap-2.5">
               {community.status === "approved" ? (
-                <Link
-                  href={`/komunitas/${community.slug}/gabung`}
-                  className="w-full h-12 rounded-full bg-[var(--brand-600)] hover:bg-[var(--brand-700)] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab("events");
+                    tabsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                  className="w-full h-12 rounded-full bg-[var(--brand-600)] hover:bg-[var(--brand-700)] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
-                  <UserPlus className="w-4 h-4" />
-                  <span>Gabung Komunitas</span>
+                  <Calendar className="w-4 h-4" />
+                  <span>Event</span>
                   <ArrowRight className="w-4 h-4" />
-                </Link>
+                </button>
               ) : (
                 <div className="w-full p-3 rounded-2xl bg-[var(--amber-50)] border border-[var(--amber-100)] text-center text-xs font-semibold text-[var(--amber-600)]">
                   Mode Pratinjau · Belum Di-ACC
@@ -261,21 +258,19 @@ export default function CommunityProfilePage() {
           </div>
         </section>
 
-        <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div
+          ref={tabsSectionRef}
+          className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start scroll-mt-24"
+        >
           <div className="lg:col-span-8 space-y-5">
             <div className="card-surface rounded-2xl p-1.5 flex items-center gap-1 overflow-x-auto">
               {[
                 { id: "about", label: "Tentang", icon: Info },
-                { id: "events", label: `Kegiatan (${communityEvents.length})`, icon: Calendar },
+                { id: "events", label: `Event (${communityEvents.length})`, icon: Calendar },
                 {
                   id: "gallery",
                   label: `Galeri (${community.galleryUrls.length || 1})`,
                   icon: ImageIcon,
-                },
-                {
-                  id: "requests",
-                  label: `Pengajuan (${myCommunityRequests.length})`,
-                  icon: CheckCircle2,
                 },
               ].map((t) => {
                 const Icon = t.icon;
@@ -434,65 +429,6 @@ export default function CommunityProfilePage() {
                     />
                   </div>
                 ))}
-              </div>
-            )}
-
-            {activeTab === "requests" && (
-              <div className="card-surface rounded-3xl p-6 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-display font-bold text-base text-[var(--brand-950)]">
-                    Riwayat Permintaan Bergabung
-                  </h3>
-                  <Link
-                    href={`/komunitas/${community.slug}/gabung`}
-                    className="text-xs font-bold text-[var(--brand-600)] hover:underline"
-                  >
-                    + Kirim Pengajuan Baru
-                  </Link>
-                </div>
-                {myCommunityRequests.length === 0 ? (
-                  <p className="text-sm text-[var(--ink-500)]">
-                    Belum ada permintaan bergabung untuk komunitas ini. Klik tombol{" "}
-                    <strong>Gabung Komunitas</strong> untuk mendaftar.
-                  </p>
-                ) : (
-                  <div className="space-y-3">
-                    {myCommunityRequests.map((jr) => (
-                      <div
-                        key={jr.id}
-                        className="p-4 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--line-200)] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                      >
-                        <div>
-                          <div className="font-bold text-sm text-[var(--brand-950)]">
-                            {jr.applicantName}
-                          </div>
-                          <p className="text-xs text-[var(--ink-500)] mt-0.5">{jr.reason}</p>
-                          {jr.organizerNote && (
-                            <p className="text-xs font-medium text-[var(--brand-700)] mt-1.5">
-                              Catatan Pengurus: &ldquo;{jr.organizerNote}&rdquo;
-                            </p>
-                          )}
-                        </div>
-                        <Chip
-                          variant={
-                            jr.status === "accepted"
-                              ? "emerald"
-                              : jr.status === "rejected"
-                                ? "rose"
-                                : "amber"
-                          }
-                          size="sm"
-                        >
-                          {jr.status === "accepted"
-                            ? "Diterima"
-                            : jr.status === "rejected"
-                              ? "Ditolak"
-                              : "Menunggu"}
-                        </Chip>
-                      </div>
-                    ))}
-                  </div>
-                )}
               </div>
             )}
           </div>

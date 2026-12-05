@@ -378,18 +378,18 @@ export const LandingTour: React.FC = () => {
                 Langkah 3 dari 3
               </div>
               <h2 className="font-display font-bold text-2xl text-[var(--brand-950)] leading-snug">
-                Kirim pengajuan gabung tanpa ribet
+                Daftar ikut event langsung dari satu tempat
               </h2>
               <p className="mt-2.5 text-sm text-[var(--ink-700)] leading-relaxed">
-                Cukup isi nama, kontak WhatsApp atau email, dan alasan singkat. Pengajuanmu langsung
-                masuk ke pengurus komunitas dan statusnya bisa kamu pantau.
+                Temukan acara terbuka atau open recruitment komunitas, isi nama dan kontak singkat,
+                lalu pendaftaranmu langsung tercatat di dashboard pengurus.
               </p>
               <div className="mt-4">
                 <Link
-                  href="/komunitas"
+                  href="/event"
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-600)] hover:text-[var(--brand-700)]"
                 >
-                  <span>Coba cari komunitas sekarang</span>
+                  <span>Lihat daftar event terbuka</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>

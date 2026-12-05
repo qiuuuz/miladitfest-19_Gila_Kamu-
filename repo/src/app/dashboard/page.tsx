@@ -47,11 +47,13 @@ export default function CommunityAdminDashboardPage() {
   const communities = useBlocorexStore((s) => s.communities);
   const categories = useBlocorexStore((s) => s.categories);
   const events = useBlocorexStore((s) => s.events);
-  const joinRequests = useBlocorexStore((s) => s.joinRequests);
+  const eventRegistrations = useBlocorexStore((s) => s.eventRegistrations);
   const saveCommunity = useBlocorexStore((s) => s.saveCommunity);
   const saveEvent = useBlocorexStore((s) => s.saveEvent);
   const deleteEvent = useBlocorexStore((s) => s.deleteEvent);
-  const updateJoinRequestStatus = useBlocorexStore((s) => s.updateJoinRequestStatus);
+  const updateEventRegistrationStatus = useBlocorexStore(
+    (s) => s.updateEventRegistrationStatus
+  );
 
   // Strictly scope communities to the logged-in Admin Komunitas
   const myCommunities = useMemo(() => {
@@ -65,7 +67,7 @@ export default function CommunityAdminDashboardPage() {
   }, [communities, currentUser]);
 
   const [selectedCommunityId, setSelectedCommunityId] = useState<string>("");
-  const [activeTab, setActiveTab] = useState<"requests" | "events" | "profile">("events");
+  const [activeTab, setActiveTab] = useState<"events" | "registrants" | "profile">("events");
   const [noteById, setNoteById] = useState<Record<string, string>>({});
 
   // Event modal state
@@ -125,9 +127,9 @@ export default function CommunityAdminDashboardPage() {
     }
   }, [activeCommunity]);
 
-  const communityRequests = useMemo(
-    () => joinRequests.filter((jr) => jr.communityId === activeCommunity?.id),
-    [joinRequests, activeCommunity?.id]
+  const communityRegistrations = useMemo(
+    () => eventRegistrations.filter((er) => er.communityId === activeCommunity?.id),
+    [eventRegistrations, activeCommunity?.id]
   );
 
   const communityEvents = useMemo(
@@ -249,7 +251,7 @@ export default function CommunityAdminDashboardPage() {
     toast("Komunitas baru diajukan ke Moderator platform", "success");
   };
 
-  const pendingReqCount = communityRequests.filter((r) => r.status === "pending").length;
+  const pendingRegCount = communityRegistrations.filter((r) => r.status === "pending").length;
 
   return (
     <div className="min-h-screen pt-24 md:pt-28 pb-16 px-4 sm:px-6">
@@ -369,7 +371,7 @@ export default function CommunityAdminDashboardPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 text-left">
               {[
                 "Terbitkan & kelola event",
-                "Terima calon anggota",
+                "Kelola pendaftar event",
                 "Tampil di direktori publik",
               ].map((lockedFeature) => (
                 <div
@@ -525,7 +527,7 @@ export default function CommunityAdminDashboardPage() {
               </div>
 
               <div className="card-surface rounded-2xl p-4">
-                <div className="text-xs font-medium text-[var(--ink-500)]">Kegiatan aktif</div>
+                <div className="text-xs font-medium text-[var(--ink-500)]">Event aktif</div>
                 <div className="font-display font-bold text-2xl text-[var(--brand-600)] mt-1">
                   {communityEvents.length}
                 </div>
@@ -533,17 +535,17 @@ export default function CommunityAdminDashboardPage() {
 
               <div className="card-surface rounded-2xl p-4">
                 <div className="text-xs font-medium text-[var(--ink-500)]">
-                  Pengajuan menunggu
+                  Pendaftar menunggu
                 </div>
                 <div className="font-display font-bold text-2xl text-[var(--amber-600)] mt-1">
-                  {pendingReqCount}
+                  {pendingRegCount}
                 </div>
               </div>
 
               <div className="card-surface rounded-2xl p-4">
-                <div className="text-xs font-medium text-[var(--ink-500)]">Total peminat</div>
+                <div className="text-xs font-medium text-[var(--ink-500)]">Total pendaftar event</div>
                 <div className="font-display font-bold text-2xl text-[var(--emerald-600)] mt-1">
-                  {communityRequests.length}
+                  {communityRegistrations.length}
                 </div>
               </div>
             </div>
@@ -560,21 +562,21 @@ export default function CommunityAdminDashboardPage() {
                 )}
               >
                 <Calendar className="w-4 h-4" />
-                <span>Kegiatan ({communityEvents.length})</span>
+                <span>Event ({communityEvents.length})</span>
               </button>
 
               <button
                 type="button"
-                onClick={() => setActiveTab("requests")}
+                onClick={() => setActiveTab("registrants")}
                 className={cn(
                   "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer",
-                  activeTab === "requests"
+                  activeTab === "registrants"
                     ? "bg-[var(--brand-600)] text-white"
                     : "text-[var(--ink-700)] hover:bg-[var(--bg-muted)]"
                 )}
               >
                 <UserCheck className="w-4 h-4" />
-                <span>Calon anggota ({communityRequests.length})</span>
+                <span>Pendaftar Event ({communityRegistrations.length})</span>
               </button>
 
               <button
@@ -684,50 +686,54 @@ export default function CommunityAdminDashboardPage() {
               </div>
             )}
 
-            {/* TAB CALON ANGGOTA */}
-            {activeTab === "requests" && (
+            {/* TAB PENDAFTAR EVENT */}
+            {activeTab === "registrants" && (
               <div className="space-y-4">
-                {communityRequests.length === 0 ? (
+                {communityRegistrations.length === 0 ? (
                   <div className="card-surface rounded-3xl p-10 text-center">
                     <Users className="w-9 h-9 text-[var(--brand-400)] mx-auto mb-2" />
                     <h3 className="font-display font-bold text-base text-[var(--brand-950)]">
-                      Belum ada pengajuan anggota baru
+                      Belum ada pendaftar event
                     </h3>
                     <p className="text-xs sm:text-sm text-[var(--ink-500)] mt-1">
-                      Pengajuan baru dari halaman komunitas akan masuk ke sini secara otomatis.
+                      Setiap warga yang mendaftar pada halaman detail event komunitasmu akan masuk
+                      ke sini secara otomatis.
                     </p>
                   </div>
                 ) : (
-                  communityRequests.map((jr) => (
-                    <div key={jr.id} className="card-surface rounded-2xl p-5 space-y-3.5">
+                  communityRegistrations.map((er) => (
+                    <div key={er.id} className="card-surface rounded-2xl p-5 space-y-3.5">
                       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
                             <h3 className="font-display font-bold text-base text-[var(--brand-950)]">
-                              {jr.applicantName}
+                              {er.participantName}
                             </h3>
                             <Chip
                               variant={
-                                jr.status === "accepted"
+                                er.status === "confirmed"
                                   ? "emerald"
-                                  : jr.status === "rejected"
+                                  : er.status === "cancelled"
                                     ? "rose"
                                     : "amber"
                               }
                               size="sm"
                             >
-                              {jr.status === "accepted"
-                                ? "Diterima"
-                                : jr.status === "rejected"
-                                  ? "Ditolak"
+                              {er.status === "confirmed"
+                                ? "Terkonfirmasi"
+                                : er.status === "cancelled"
+                                  ? "Dibatalkan"
                                   : "Menunggu"}
                             </Chip>
                           </div>
-                          <div className="text-xs font-semibold text-[var(--brand-700)] mt-1">
-                            Kontak: {jr.contact}
+                          <div className="text-xs font-semibold text-[var(--brand-600)] mt-1">
+                            Event: {er.eventTitle}
+                          </div>
+                          <div className="text-xs font-medium text-[var(--ink-700)] mt-0.5">
+                            Kontak: {er.contact}
                           </div>
                           <div className="text-[11px] text-[var(--ink-400)] mt-0.5">
-                            Diajukan {formatDateId(jr.createdAt)}
+                            Mendaftar {formatDateId(er.createdAt)}
                           </div>
                         </div>
 
@@ -736,24 +742,24 @@ export default function CommunityAdminDashboardPage() {
                             size="sm"
                             variant="primary"
                             onClick={() => {
-                              updateJoinRequestStatus(
-                                jr.id,
-                                "accepted",
-                                noteById[jr.id] ||
-                                  "Selamat bergabung! Kami segera menghubungi kontakmu."
+                              updateEventRegistrationStatus(
+                                er.id,
+                                "confirmed",
+                                noteById[er.id] ||
+                                  "Kehadiran terkonfirmasi! Kami tunggu kehadiranmu di lokasi acara."
                               );
-                              toast(`Pengajuan ${jr.applicantName} diterima`, "success");
+                              toast(`Pendaftaran ${er.participantName} dikonfirmasi`, "success");
                             }}
                           >
                             <Check className="w-3.5 h-3.5" />
-                            <span>Terima</span>
+                            <span>Konfirmasi</span>
                           </Button>
 
                           <Button
                             size="sm"
                             variant="outline"
                             onClick={() => {
-                              updateJoinRequestStatus(jr.id, "pending", noteById[jr.id]);
+                              updateEventRegistrationStatus(er.id, "pending", noteById[er.id]);
                               toast("Status dikembalikan ke Menunggu", "info");
                             }}
                           >
@@ -765,30 +771,32 @@ export default function CommunityAdminDashboardPage() {
                             size="sm"
                             variant="destructive"
                             onClick={() => {
-                              updateJoinRequestStatus(
-                                jr.id,
-                                "rejected",
-                                noteById[jr.id] || "Penerimaan anggota periode ini sedang penuh."
+                              updateEventRegistrationStatus(
+                                er.id,
+                                "cancelled",
+                                noteById[er.id] || "Mohon maaf, kuota sesi ini sudah penuh."
                               );
-                              toast(`Pengajuan ${jr.applicantName} ditolak`, "info");
+                              toast(`Pendaftaran ${er.participantName} dibatalkan`, "info");
                             }}
                           >
                             <X className="w-3.5 h-3.5" />
-                            <span>Tolak</span>
+                            <span>Batalkan</span>
                           </Button>
                         </div>
                       </div>
 
-                      <p className="text-xs sm:text-sm text-[var(--ink-700)] bg-[var(--bg-canvas)] p-3.5 rounded-xl border border-[var(--line-200)]">
-                        &ldquo;{jr.reason}&rdquo;
-                      </p>
+                      {er.notes && (
+                        <p className="text-xs sm:text-sm text-[var(--ink-700)] bg-[var(--bg-canvas)] p-3.5 rounded-xl border border-[var(--line-200)]">
+                          &ldquo;{er.notes}&rdquo;
+                        </p>
+                      )}
 
                       <Input
-                        value={noteById[jr.id] ?? jr.organizerNote ?? ""}
+                        value={noteById[er.id] ?? er.organizerNote ?? ""}
                         onChange={(e) =>
-                          setNoteById((prev) => ({ ...prev, [jr.id]: e.target.value }))
+                          setNoteById((prev) => ({ ...prev, [er.id]: e.target.value }))
                         }
-                        placeholder="Pesan balasan opsional untuk calon anggota..."
+                        placeholder="Catatan konfirmasi opsional untuk peserta..."
                         className="h-9 text-xs"
                       />
                     </div>

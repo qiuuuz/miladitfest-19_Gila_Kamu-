@@ -25,7 +25,11 @@ export const RealtimeBridge: React.FC = () => {
 
       if (payload?.activity) {
         const { kind, message } = payload.activity;
-        if (kind === "event_saved" || kind === "community_moderated") {
+        if (
+          kind === "event_saved" ||
+          kind === "community_moderated" ||
+          kind === "event_registered"
+        ) {
           toast(message, "info");
         }
       }
