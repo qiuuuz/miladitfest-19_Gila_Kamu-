@@ -1,0 +1,142 @@
+:root {
+  /* Surfaces */
+  --bg-canvas: #F4F8FF;
+  --bg-sky: #EAF2FF;
+  --bg-surface: #FFFFFF;
+  --bg-muted: #EDF4FF;
+
+  /* Brand Blues & Cyan (Lampiran F Mockup Palette) */
+  --brand-950: #071A3C;
+  --brand-900: #0C2757;
+  --brand-700: #0A4FD6;
+  --brand-600: #0B63F6;
+  --brand-500: #2979FF;
+  --brand-400: #60A5FA;
+  --brand-200: #BFDBFE;
+  --brand-100: #DCEBFF;
+  --brand-50: #EFF6FF;
+
+  --cyan-600: #0891B2;
+  --cyan-500: #06B6D4;
+  --cyan-100: #CFFAFE;
+  --cyan-50: #ECFEFF;
+
+  /* Ink & Borders */
+  --ink-900: #091E42;
+  --ink-700: #2E4369;
+  --ink-500: #5B6F8F;
+  --ink-400: #8798B4;
+  --line-200: #DCE6F5;
+  --line-300: #C3D4EC;
+
+  /* Semantic Status */
+  --emerald-600: #059669;
+  --emerald-500: #10B981;
+  --emerald-100: #D1FAE5;
+  --emerald-50: #ECFDF5;
+
+  --amber-600: #D97706;
+  --amber-500: #F59E0B;
+  --amber-100: #FEF3C7;
+  --amber-50: #FFFBEB;
+
+  --rose-600: #E11D48;
+  --rose-500: #F43F5E;
+  --rose-100: #FFE4E6;
+  --rose-50: #FFF1F2;
+
+  /* Radii */
+  --radius-panel: 28px;
+  --radius-card: 22px;
+  --radius-input: 14px;
+  --radius-full: 9999px;
+}
+
+@theme {
+  --color-canvas: var(--bg-canvas);
+  --color-sky: var(--bg-sky);
+  --color-surface: var(--bg-surface);
+  --color-muted: var(--bg-muted);
+
+  --color-brand-950: var(--brand-950);
+  --color-brand-900: var(--brand-900);
+  --color-brand-700: var(--brand-700);
+  --color-brand-600: var(--brand-600);
+  --color-brand-500: var(--brand-500);
+  --color-brand-400: var(--brand-400);
+  --color-brand-200: var(--brand-200);
+  --color-brand-100: var(--brand-100);
+  --color-brand-50: var(--brand-50);
+
+  --color-cyan-600: var(--cyan-600);
+  --color-cyan-500: var(--cyan-500);
+  --color-cyan-100: var(--cyan-100);
+  --color-cyan-50: var(--cyan-50);
+
+  --color-ink-900: var(--ink-900);
+  --color-ink-700: var(--ink-700);
+  --color-ink-500: var(--ink-500);
+  --color-ink-400: var(--ink-400);
+  --color-line-200: var(--line-200);
+  --color-line-300: var(--line-300);
+
+  --radius-panel: 28px;
+  --radius-card: 22px;
+  --radius-input: 14px;
+
+  --font-display: var(--font-bricolage), sans-serif;
+  --font-body: var(--font-jakarta), sans-serif;
+}
+
+/* Light Civic Glassmorphism */
+.glass {
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.86), rgb(244 249 255 / 0.72));
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  border: 1px solid rgb(255 255 255 / 0.9);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    0 14px 38px -12px rgb(11 37 89 / 0.13),
+    0 2px 6px rgb(11 37 89 / 0.04);
+}
+
+.glass-strong {
+  background: linear-gradient(145deg, rgb(255 255 255 / 0.94), rgb(246 250 255 / 0.86));
+  backdrop-filter: blur(24px) saturate(175%);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
+  border: 1px solid rgb(220 230 245 / 0.95);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 1),
+    0 20px 50px -16px rgb(11 37 89 / 0.18),
+    0 4px 12px rgb(11 37 89 / 0.05);
+}
+
+.glass-lite {
+  background: rgb(255 255 255 / 0.82);
+  border: 1px solid var(--line-200);
+  box-shadow: 0 8px 24px -12px rgb(11 37 89 / 0.08);
+}
+
+.card-surface {
+  background: var(--bg-surface);
+  border: 1px solid var(--line-200);
+  box-shadow: 0 10px 30px -14px rgb(11 37 89 / 0.09);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong {
+    background: var(--bg-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-color: var(--line-200);
+  }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass,
+  .glass-strong {
+    background: var(--bg-surface);
+    border-color: var(--line-200);
+  }
+}

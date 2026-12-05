@@ -1,0 +1,652 @@
+"use client";
+
+import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
+import type {
+  Category,
+  Community,
+  CommunityEvent,
+  CommunityStatus,
+  ContentReport,
+  JoinRequest,
+  JoinRequestStatus,
+  RealtimeActivity,
+  ReportStatus,
+  UserProfile,
+  UserRole,
+} from "@/domain/types";
+import { getRoleLabel } from "@/domain/types";
+import {
+  SEED_CATEGORIES,
+  SEED_COMMUNITIES,
+  SEED_EVENTS,
+  SEED_JOIN_REQUESTS,
+  SEED_REPORTS,
+  SEED_USERS,
+} from "./seed-data";
+import { slugify } from "./utils";
+
+export const REALTIME_CHANNEL_NAME = "blocorex-realtime-v2";
+const TAB_SESSION_KEY = "blocorex-tab-session-v2";
+
+export interface BroadcastPayload {
+  senderTabId: string;
+  activity: RealtimeActivity;
+}
+
+let tabIdSingleton = "";
+export function getTabId(): string {
+  if (typeof window === "undefined") return "ssr";
+  if (!tabIdSingleton) {
+    tabIdSingleton = Math.random().toString(36).slice(2, 10);
+  }
+  return tabIdSingleton;
+}
+
+function readTabUser(): UserProfile | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(TAB_SESSION_KEY);
+    return raw ? (JSON.parse(raw) as UserProfile) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeTabUser(user: UserProfile | null) {
+  if (typeof window === "undefined") return;
+  try {
+    if (user) {
+      window.sessionStorage.setItem(TAB_SESSION_KEY, JSON.stringify(user));
+    } else {
+      window.sessionStorage.removeItem(TAB_SESSION_KEY);
+    }
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function emitRealtimeBroadcast(activity: RealtimeActivity) {
+  if (typeof window === "undefined" || typeof BroadcastChannel === "undefined") return;
+  try {
+    const bc = new BroadcastChannel(REALTIME_CHANNEL_NAME);
+    const payload: BroadcastPayload = {
+      senderTabId: getTabId(),
+      activity,
+    };
+    bc.postMessage(payload);
+    bc.close();
+  } catch {
+    // ignore if BroadcastChannel unsupported
+  }
+}
+
+interface BlocorexAppState {
+  currentUser: UserProfile | null;
+  categories: Category[];
+  communities: Community[];
+  events: CommunityEvent[];
+  joinRequests: JoinRequest[];
+  reports: ContentReport[];
+  realtimeLogs: RealtimeActivity[];
+  lastSyncedAt: string;
+
+  hydrateTabUser: () => void;
+
+  loginWithEmail: (email: string, name?: string, role?: UserRole) => UserProfile;
+  loginPlatformStaff: (email: string, password: string) => UserProfile | null;
+  switchDemoRole: (role: UserRole) => void;
+  logout: () => void;
+
+  submitJoinRequest: (input: {
+    communityId: string;
+    communitySlug: string;
+    communityName: string;
+    applicantName: string;
+    contact: string;
+    reason: string;
+    consentAccepted: boolean;
+  }) => JoinRequest;
+
+  submitReport: (input: {
+    targetType: "community" | "event";
+    targetId: string;
+    targetName: string;
+    reporterName: string;
+    reporterContact: string;
+    reason: string;
+    details: string;
+  }) => ContentReport;
+
+  saveCommunity: (
+    data: Partial<Community> & {
+      name: string;
+      tagline: string;
+      description: string;
+      categorySlug: string;
+      district: string;
+    }
+  ) => Community;
+  saveEvent: (
+    data: Partial<CommunityEvent> & {
+      communityId: string;
+      title: string;
+      description: string;
+      date: string;
+      timeRange: string;
+      venue: string;
+      district: string;
+    }
+  ) => CommunityEvent;
+  deleteEvent: (eventId: string) => void;
+  updateJoinRequestStatus: (
+    requestId: string,
+    status: JoinRequestStatus,
+    organizerNote?: string
+  ) => void;
+
+  moderateCommunity: (
+    communityId: string,
+    status: CommunityStatus,
+    reviewNote?: string
+  ) => void;
+  saveCategory: (data: {
+    id?: string;
+    name: string;
+    description: string;
+    iconName?: string;
+    accentHex?: string;
+  }) => void;
+  deleteCategory: (categoryId: string) => void;
+  updateReportStatus: (reportId: string, status: ReportStatus) => void;
+
+  resetDemoData: () => void;
+}
+
+function makeActivity(
+  kind: RealtimeActivity["kind"],
+  message: string,
+  user: UserProfile | null
+): RealtimeActivity {
+  return {
+    id: `rt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    kind,
+    message,
+    actorRole: getRoleLabel(user?.role),
+    timestamp: new Date().toISOString(),
+  };
+}
+
+export const useBlocorexStore = create<BlocorexAppState>()(
+  persist(
+    (set, get) => ({
+      currentUser: null,
+      categories: SEED_CATEGORIES,
+      communities: SEED_COMMUNITIES,
+      events: SEED_EVENTS,
+      joinRequests: SEED_JOIN_REQUESTS,
+      reports: SEED_REPORTS,
+      realtimeLogs: [],
+      lastSyncedAt: new Date().toISOString(),
+
+      hydrateTabUser: () => {
+        const saved = readTabUser();
+        if (saved) {
+          set({ currentUser: saved });
+        }
+      },
+
+      loginWithEmail: (email, name, requestedRole = "member") => {
+        const lower = email.toLowerCase().trim();
+        const matchedPublic = SEED_USERS.find(
+          (u) =>
+            u.email.toLowerCase() === lower &&
+            u.role !== "admin" &&
+            u.role !== "moderator" &&
+            u.role !== "developer"
+        );
+        if (matchedPublic) {
+          writeTabUser(matchedPublic);
+          set({ currentUser: matchedPublic });
+          return matchedPublic;
+        }
+
+        const managedComm = get().communities.find(
+          (c) => c.contactEmail.toLowerCase() === lower
+        );
+        const safeRole: UserRole =
+          managedComm || requestedRole === "community_admin" || requestedRole === "organizer"
+            ? "community_admin"
+            : "member";
+
+        const created: UserProfile = {
+          id: managedComm ? managedComm.organizerId : `u-${Date.now()}`,
+          name:
+            name?.trim() ||
+            managedComm?.organizerName ||
+            email.split("@")[0] ||
+            "Pengguna BlocoreX",
+          email: lower,
+          role: safeRole,
+          district: managedComm?.district || "Pekanbaru Kota",
+          createdAt: new Date().toISOString(),
+        };
+        writeTabUser(created);
+        set({ currentUser: created });
+        return created;
+      },
+
+      loginPlatformStaff: (email, password) => {
+        if (password.length < 4) return null;
+        const lower = email.toLowerCase().trim();
+        const staff = SEED_USERS.find(
+          (u) =>
+            u.email.toLowerCase() === lower &&
+            (u.role === "admin" || u.role === "moderator" || u.role === "developer")
+        );
+        if (!staff) return null;
+        writeTabUser(staff);
+        set({ currentUser: staff });
+        return staff;
+      },
+
+      switchDemoRole: (role) => {
+        if (role === "visitor") {
+          writeTabUser(null);
+          set({ currentUser: null });
+          return;
+        }
+        if (role === "community_admin" || role === "organizer") {
+          const u = SEED_USERS.find((x) => x.id === "u-organizer-edu")!;
+          writeTabUser(u);
+          set({ currentUser: u });
+          return;
+        }
+        if (role === "moderator") {
+          const u = SEED_USERS.find((x) => x.role === "moderator")!;
+          writeTabUser(u);
+          set({ currentUser: u });
+          return;
+        }
+        if (role === "developer") {
+          const u = SEED_USERS.find((x) => x.role === "developer")!;
+          writeTabUser(u);
+          set({ currentUser: u });
+          return;
+        }
+        if (role === "admin") {
+          const u = SEED_USERS.find((x) => x.role === "admin")!;
+          writeTabUser(u);
+          set({ currentUser: u });
+          return;
+        }
+        const member = SEED_USERS.find((x) => x.role === "member")!;
+        writeTabUser(member);
+        set({ currentUser: member });
+      },
+
+      logout: () => {
+        writeTabUser(null);
+        set({ currentUser: null });
+      },
+
+      submitJoinRequest: (input) => {
+        const now = new Date().toISOString();
+        const user = get().currentUser;
+        const created: JoinRequest = {
+          id: `jr-${Date.now()}`,
+          communityId: input.communityId,
+          communitySlug: input.communitySlug,
+          communityName: input.communityName,
+          userId: user?.id,
+          applicantName: input.applicantName,
+          contact: input.contact,
+          reason: input.reason,
+          consentAccepted: input.consentAccepted,
+          status: "pending",
+          createdAt: now,
+          updatedAt: now,
+        };
+        const activity = makeActivity(
+          "join_submitted",
+          `Pengajuan bergabung baru dari ${created.applicantName} ke ${created.communityName}`,
+          user
+        );
+        set((s) => ({
+          joinRequests: [created, ...s.joinRequests],
+          realtimeLogs: [activity, ...s.realtimeLogs].slice(0, 30),
+          lastSyncedAt: now,
+        }));
+        emitRealtimeBroadcast(activity);
+        return created;
+      },
+
+      submitReport: (input) => {
+        const now = new Date().toISOString();
+        const created: ContentReport = {
+          id: `rep-${Date.now()}`,
+          targetType: input.targetType,
+          targetId: input.targetId,
+          targetName: input.targetName,
+          reporterName: input.reporterName,
+          reporterContact: input.reporterContact,
+          reason: input.reason,
+          details: input.details,
+          status: "open",
+          createdAt: now,
+        };
+        const activity = makeActivity(
+          "report_submitted",
+          `Laporan informasi masuk untuk ${created.targetName}`,
+          get().currentUser
+        );
+        set((s) => ({
+          reports: [created, ...s.reports],
+          realtimeLogs: [activity, ...s.realtimeLogs].slice(0, 30),
+          lastSyncedAt: now,
+        }));
+        emitRealtimeBroadcast(activity);
+        return created;
+      },
+
+      saveCommunity: (data) => {
+        const state = get();
+        const now = new Date().toISOString();
+        const cat =
+          state.categories.find((c) => c.slug === data.categorySlug) || state.categories[0];
+        const existing = data.id
+          ? state.communities.find((c) => c.id === data.id)
+          : undefined;
+
+        if (existing) {
+          const updated: Community = {
+            ...existing,
+            ...data,
+            categoryId: cat.id,
+            categorySlug: cat.slug,
+            categoryName: cat.name,
+            status: existing.status === "revision" ? "pending" : existing.status,
+          };
+          const activity = makeActivity(
+            "community_submitted",
+            `Profil komunitas "${updated.name}" diperbarui`,
+            state.currentUser
+          );
+          set({
+            communities: state.communities.map((c) => (c.id === existing.id ? updated : c)),
+            realtimeLogs: [activity, ...state.realtimeLogs].slice(0, 30),
+            lastSyncedAt: now,
+          });
+          emitRealtimeBroadcast(activity);
+          return updated;
+        }
+
+        const slugBase = slugify(data.name) || `komunitas-${Date.now()}`;
+        const created: Community = {
+          id: `com-${Date.now()}`,
+          slug: slugBase,
+          name: data.name,
+          tagline: data.tagline,
+          description: data.description,
+          vision:
+            data.vision ||
+            `Menjadi ruang kolaborasi ${cat.name.toLowerCase()} yang terbuka di Kota Pekanbaru.`,
+          missions:
+            data.missions && data.missions.length > 0
+              ? data.missions
+              : [
+                  "Menyelenggarakan kegiatan rutin terbuka bagi anggota baru.",
+                  "Membangun kolaborasi positif di lingkungan Kota Pekanbaru.",
+                ],
+          categoryId: cat.id,
+          categorySlug: cat.slug,
+          categoryName: cat.name,
+          tags: data.tags && data.tags.length > 0 ? data.tags : [cat.name, "Pekanbaru"],
+          district: data.district,
+          address: data.address || `${data.district}, Kota Pekanbaru`,
+          lat: 0.51,
+          lng: 101.45,
+          foundedDate: data.foundedDate || now.slice(0, 10),
+          foundedYear: Number((data.foundedDate || "2026").slice(0, 4)) || 2026,
+          memberCount: data.memberCount ?? 25,
+          isActive: true,
+          status: "pending",
+          coverUrl:
+            data.coverUrl ||
+            "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=80",
+          galleryUrls: [],
+          contactPhone: data.contactPhone || "0812-0000-0000",
+          contactEmail: data.contactEmail || state.currentUser?.email || "kontak@blocorex.id",
+          socials: data.socials || { instagram: "https://instagram.com" },
+          organizerId: state.currentUser?.id || `u-${Date.now()}`,
+          organizerName: state.currentUser?.name || "Admin Komunitas",
+          scheduleSummary: data.scheduleSummary || "Akhir pekan · Kegiatan rutin",
+          createdAt: now,
+        };
+        const activity = makeActivity(
+          "community_submitted",
+          `Pengajuan komunitas baru "${created.name}" dikirim ke antrean moderator`,
+          state.currentUser
+        );
+        set({
+          communities: [created, ...state.communities],
+          realtimeLogs: [activity, ...state.realtimeLogs].slice(0, 30),
+          lastSyncedAt: now,
+        });
+        emitRealtimeBroadcast(activity);
+        return created;
+      },
+
+      saveEvent: (data) => {
+        const state = get();
+        const now = new Date().toISOString();
+        const comm =
+          state.communities.find((c) => c.id === data.communityId) || state.communities[0];
+        if (!comm || comm.status !== "approved") {
+          throw new Error("Komunitas belum disetujui, belum dapat menerbitkan kegiatan.");
+        }
+        const existing = data.id ? state.events.find((e) => e.id === data.id) : undefined;
+
+        if (existing) {
+          const updated: CommunityEvent = {
+            ...existing,
+            ...data,
+            communityId: comm.id,
+            communitySlug: comm.slug,
+            communityName: comm.name,
+          };
+          const activity = makeActivity(
+            "event_saved",
+            `Kegiatan "${updated.title}" diperbarui oleh ${comm.name}`,
+            state.currentUser
+          );
+          set({
+            events: state.events.map((e) => (e.id === existing.id ? updated : e)),
+            realtimeLogs: [activity, ...state.realtimeLogs].slice(0, 30),
+            lastSyncedAt: now,
+          });
+          emitRealtimeBroadcast(activity);
+          return updated;
+        }
+
+        const created: CommunityEvent = {
+          id: `evt-${Date.now()}`,
+          slug: `${slugify(data.title)}-${Date.now().toString().slice(-4)}`,
+          communityId: comm.id,
+          communitySlug: comm.slug,
+          communityName: comm.name,
+          title: data.title,
+          description: data.description,
+          eventType: data.eventType || "Workshop",
+          date: data.date,
+          timeRange: data.timeRange,
+          district: data.district || comm.district,
+          venue: data.venue,
+          mode: data.mode || "Luring",
+          capacity: data.capacity || 100,
+          registeredCount: data.registeredCount ?? 0,
+          status: data.status || "available",
+          coverUrl:
+            data.coverUrl ||
+            "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1000&q=80",
+          registrationInfo:
+            data.registrationInfo || "Terbuka untuk masyarakat umum dan anggota baru di Pekanbaru.",
+          createdAt: now,
+        };
+        const activity = makeActivity(
+          "event_saved",
+          `Event baru dipublikasikan: "${created.title}" (${comm.name})`,
+          state.currentUser
+        );
+        set({
+          events: [created, ...state.events],
+          realtimeLogs: [activity, ...state.realtimeLogs].slice(0, 30),
+          lastSyncedAt: now,
+        });
+        emitRealtimeBroadcast(activity);
+        return created;
+      },
+
+      deleteEvent: (eventId) => {
+        const state = get();
+        const target = state.events.find((e) => e.id === eventId);
+        const now = new Date().toISOString();
+        const activity = makeActivity(
+          "event_deleted",
+          `Kegiatan "${target?.title || eventId}" dihapus`,
+          state.currentUser
+        );
+        set({
+          events: state.events.filter((e) => e.id !== eventId),
+          realtimeLogs: [activity, ...state.realtimeLogs].slice(0, 30),
+          lastSyncedAt: now,
+        });
+        emitRealtimeBroadcast(activity);
+      },
+
+      updateJoinRequestStatus: (requestId, status, organizerNote) => {
+        const state = get();
+        const target = state.joinRequests.find((j) => j.id === requestId);
+        const targetComm = target
+          ? state.communities.find((c) => c.id === target.communityId)
+          : undefined;
+        if (targetComm && targetComm.status !== "approved") {
+          return;
+        }
+        const now = new Date().toISOString();
+        const statusText =
+          status === "accepted" ? "diterima" : status === "rejected" ? "ditolak" : "menunggu";
+        const activity = makeActivity(
+          "join_updated",
+          `Pengajuan ${target?.applicantName || "anggota"} di ${target?.communityName || "komunitas"} ${statusText}`,
+          state.currentUser
+        );
+        set({
+          joinRequests: state.joinRequests.map((jr) =>
+            jr.id === requestId
+              ? {
+                  ...jr,
+                  status,
+                  organizerNote: organizerNote ?? jr.organizerNote,
+                  updatedAt: now,
+                }
+              : jr
+          ),
+          realtimeLogs: [activity, ...state.realtimeLogs].slice(0, 30),
+          lastSyncedAt: now,
+        });
+        emitRealtimeBroadcast(activity);
+      },
+
+      moderateCommunity: (communityId, status, reviewNote) => {
+        const state = get();
+        const target = state.communities.find((c) => c.id === communityId);
+        const now = new Date().toISOString();
+        const statusLabel =
+          status === "approved"
+            ? "disetujui & tayang publik"
+            : status === "revision"
+              ? "diminta revisi"
+              : "ditangguhkan";
+        const activity = makeActivity(
+          "community_moderated",
+          `Komunitas "${target?.name || communityId}" ${statusLabel}`,
+          state.currentUser
+        );
+        set({
+          communities: state.communities.map((c) =>
+            c.id === communityId ? { ...c, status, reviewNote } : c
+          ),
+          realtimeLogs: [activity, ...state.realtimeLogs].slice(0, 30),
+          lastSyncedAt: now,
+        });
+        emitRealtimeBroadcast(activity);
+      },
+
+      saveCategory: (data) => {
+        const state = get();
+        if (data.id) {
+          set({
+            categories: state.categories.map((c) =>
+              c.id === data.id ? { ...c, name: data.name, description: data.description } : c
+            ),
+          });
+          return;
+        }
+        const slug = slugify(data.name) || `kategori-${Date.now()}`;
+        const created: Category = {
+          id: `cat-${Date.now()}`,
+          slug,
+          name: data.name,
+          description: data.description,
+          iconName: data.iconName || "Users",
+          accentHex: data.accentHex || "#0B63F6",
+          tintHex: "#EFF6FF",
+        };
+        set({ categories: [...state.categories, created] });
+      },
+
+      deleteCategory: (categoryId) =>
+        set((s) => ({
+          categories: s.categories.filter((c) => c.id !== categoryId),
+        })),
+
+      updateReportStatus: (reportId, status) =>
+        set((s) => ({
+          reports: s.reports.map((r) => (r.id === reportId ? { ...r, status } : r)),
+        })),
+
+      resetDemoData: () => {
+        const now = new Date().toISOString();
+        const activity = makeActivity(
+          "community_moderated",
+          "Data contoh dikembalikan ke kondisi awal",
+          get().currentUser
+        );
+        set({
+          categories: SEED_CATEGORIES,
+          communities: SEED_COMMUNITIES,
+          events: SEED_EVENTS,
+          joinRequests: SEED_JOIN_REQUESTS,
+          reports: SEED_REPORTS,
+          realtimeLogs: [activity],
+          lastSyncedAt: now,
+        });
+        emitRealtimeBroadcast(activity);
+      },
+    }),
+    {
+      name: "blocorex-mvp-store-v2",
+      storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({
+        categories: state.categories,
+        communities: state.communities,
+        events: state.events,
+        joinRequests: state.joinRequests,
+        reports: state.reports,
+        realtimeLogs: state.realtimeLogs,
+        lastSyncedAt: state.lastSyncedAt,
+      }),
+    }
+  )
+);
