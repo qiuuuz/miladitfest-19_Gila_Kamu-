@@ -3,17 +3,27 @@
 </p>
 
 <p align="center">
-  <strong>Platform Penemuan dan Partisipasi Komunitas Lokal Berbasis Web Spasial 3D untuk Kota Pekanbaru, Riau</strong><br />
+  <strong>Platform Penemuan Komunitas &amp; Pendaftaran Event Lokal Berbasis Web Spasial 3D untuk Kota Pekanbaru, Riau</strong><br />
   <sub>Mendukung <strong>SDG 11 — Sustainable Cities and Communities</strong> · Disusun oleh <strong>Tim &ldquo;Gila Kamu?&rdquo;</strong> — Universitas Muhammadiyah Riau</sub>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Next.js-16.5-071A3C?style=flat-square&logo=next.js" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/React-19-0B63F6?style=flat-square&logo=react" alt="React 19" />
-  <img src="https://img.shields.io/badge/Three.js-WebGL_3D-0284C7?style=flat-square&logo=threedotjs" alt="Three.js" />
+  <img src="https://img.shields.io/badge/Three.js-WebGL_3D-0284C7?style=flat-square&logo=threedotjs" alt="Three.js WebGL 3D" />
+  <img src="https://img.shields.io/badge/Leaflet-Peta_Pekanbaru-199900?style=flat-square&logo=leaflet" alt="Leaflet Map" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-v4-38BDF8?style=flat-square&logo=tailwindcss" alt="Tailwind CSS v4" />
-  <img src="https://img.shields.io/badge/Laravel-13_API-EF4444?style=flat-square&logo=laravel" alt="Laravel 13" />
-  <img src="https://img.shields.io/badge/MySQL-Sanctum_RBAC-059669?style=flat-square&logo=mysql" alt="MySQL" />
+  <img src="https://img.shields.io/badge/Laravel-13_API-EF4444?style=flat-square&logo=laravel" alt="Laravel 13 API" />
+  <img src="https://img.shields.io/badge/MySQL-Sanctum_RBAC-059669?style=flat-square&logo=mysql" alt="MySQL Sanctum RBAC" />
+</p>
+
+<p align="center">
+  <a href="#tentang-blocorex">Tentang</a> ·
+  <a href="#tur-spasial-3d-berbasis-scroll">Tur 3D</a> ·
+  <a href="#peta-interaktif--alur-event-open-gate">Peta &amp; Event</a> ·
+  <a href="#arsitektur-peran--sinkronisasi-realtime">Arsitektur</a> ·
+  <a href="#daftar-rute--api">Rute &amp; API</a> ·
+  <a href="#cara-menjalankan-proyek">Instalasi</a>
 </p>
 
 <p align="center">
@@ -22,68 +32,95 @@
 
 ## Tentang BlocoreX
 
-Informasi komunitas lokal di Kota Pekanbaru sering kali tersebar di berbagai akun media sosial dan grup pesan instan tanpa direktori terpusat, jadwal yang mutakhir, maupun alur pendaftaran anggota yang rapi. **BlocoreX** hadir sebagai ruang temu digital bergaya *Light Civic Glassmorphism* yang menyatukan tiga pilar utama:
+Informasi komunitas lokal di Kota Pekanbaru sering tersebar di berbagai media sosial dan grup pesan instan tanpa direktori terpusat, peta lokasi kegiatan yang jelas, maupun alur pendaftaran acara yang seragam. **BlocoreX** menghadirkan portal komunitas terkurasi bergaya *Light Civic Glassmorphism* yang menjembatani warga Pekanbaru dengan komunitas aktif melalui tiga alur utama:
 
-1. **Discover (Temukan)** — Menjelajahi komunitas lokal terverifikasi lintas **8 kategori minat** dan **11 kecamatan di Kota Pekanbaru** melalui direktori terstruktur maupun tur kota 3D interaktif.
-2. **Understand (Kenali)** — Membaca visi, misi, jadwal pertemuan rutin, dokumentasi kegiatan, lokasi kecamatan, hingga kontak resmi sebelum memutuskan bergabung.
-3. **Participate (Berkontribusi)** — Mengajukan diri sebagai anggota baru dengan formulir **berprinsip data minimum sesuai UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)** serta mengonfirmasi kehadiran pada agenda terbuka.
+1. **Discover (Temukan)** — Menjelajahi komunitas lokal terverifikasi lintas **8 bidang minat** dan **11 kecamatan di Kota Pekanbaru** lewat tur spasial 3D maupun peta jalan interaktif.
+2. **Understand (Kenali)** — Memeriksa profil lengkap komunitas (visi, misi, jadwal pertemuan rutin, galeri dokumentasi, kontak resmi, media sosial, serta lokasi kecamatan) sebelum datang ke kegiatan.
+3. **Participate (Ikut Event &amp; Open Gate)** — Mendaftar langsung ke event terbuka atau sesi *open gate* komunitas melalui formulir berprinsip data minimum sesuai **UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)** tanpa proses administrasi berbelit.
+
+### Cakupan Ekosistem Awal Kota Pekanbaru
+- **8 Bidang Minat Komunitas**: `Pendidikan`, `Lingkungan`, `Sosial`, `Teknologi`, `Seni & Budaya`, `Kesehatan`, `Kewirausahaan`, dan `Relawan`.
+- **11 Kecamatan Terjangkau**: `Pekanbaru Kota`, `Tuah Madani`, `Marpoyan Damai`, `Bukit Raya`, `Sukajadi`, `Sail`, `Senapelan`, `Payung Sekaki`, `Rumbai`, `Tenayan Raya`, dan `Lima Puluh`.
 
 ---
 
-## Pengalaman Tur Spasial 3D Berbasis Scroll
+## Tur Spasial 3D Berbasis Scroll
 
-Halaman utama (`/`) memadukan `Three.js`, `@react-three/fiber`, `GSAP ScrollTrigger`, dan `Lenis` untuk menerbangkan kamera dari skala kepulauan nasional menuju ruang kota lokal secara mulus mengikuti guliran layar (*scroll*), dilengkapi fallback otomatis bagi perangkat dengan mode `prefers-reduced-motion`.
+Halaman utama (`/`) memadukan **Three.js**, **`@react-three/fiber`**, **GSAP `ScrollTrigger`**, dan **Lenis Smooth Scroll** untuk menggerakkan kamera melintasi kurva `CatmullRomCurve3` dari skala kepulauan Indonesia hingga model kota 3D Kota Pekanbaru lengkap dengan indikator garis progres vertikal minimalis (`3px`) di sisi kanan dan fallback otomatis untuk aksesibilitas (`prefers-reduced-motion`).
 
 <p align="center">
-  <img src="docs/assets/scroll-journey-3d.svg" width="100%" alt="Alur Tur 3D Berbasis Scroll BlocoreX" />
+  <img src="docs/assets/scroll-journey-3d.svg" width="100%" alt="Alur Tur Kamera 3D Berbasis Scroll BlocoreX" />
 </p>
 
 ---
 
-## Arsitektur Peran & Sinkronisasi Realtime
+## Peta Interaktif &amp; Alur Event (Open Gate)
 
-BlocoreX memisahkan hak akses secara tegas antara **Warga/Pengguna**, **Pengurus Komunitas**, dan **Pengelola Website (Moderator, Admin, Developer)** melalui satu pintu masuk terpadu (`/masuk`). Setiap penerbitan event atau keputusan moderasi langsung tersinkronisasi lintas tab dalam waktu **`< 50ms`** tanpa perlu memuat ulang halaman.
+Direktori `/komunitas` menggabungkan bar filter ringkas (*Cari · Kategori · Kecamatan · Lihat Peta*) dengan animasi transformasi banner menjadi **Peta Interaktif Kota Pekanbaru** berbasis **Leaflet &amp; OpenStreetMap**, sementara halaman profil komunitas (`/komunitas/[slug]`) menghubungkan pengunjung langsung ke pendaftaran acara di `/event/[id]`.
 
 <p align="center">
-  <img src="docs/assets/architecture-realtime.svg" width="100%" alt="Arsitektur Peran dan Sinkronisasi Realtime BlocoreX" />
+  <img src="docs/assets/map-and-event-flow.svg" width="100%" alt="Peta Interaktif Pekanbaru dan Alur Pendaftaran Event" />
 </p>
 
-### Alur Moderasi & Keamanan Operasional
-- **Satu Pintu Masuk Otomatis (`/masuk`)**: Pengguna cukup memasukkan email dan kata sandi pada satu form login yang sama; sistem otomatis mengarahkan akun ke halaman yang sesuai berdasarkan peran yang terdaftar (`/komunitas`, `/dashboard`, atau `/admin`). Akun pengelola website terdaftar secara internal tanpa registrasi publik.
-- **Penguncian Otomatis Komunitas Baru (`pending` / `suspended`)**: Pengurus yang komunitasnya belum di-ACC Moderator otomatis melihat tampilan ruang terkunci—fitur penerbitan kegiatan dan penerimaan anggota baru terbuka seketika saat Moderator menyetujui pengajuan di `/admin`.
-- **Mode Perbaikan Terarah (`revision`)**: Jika Moderator meminta kelengkapan data, pengurus menerima catatan revisi spesifik dan dapat memperbarui serta mengirim ulang profil komunitasnya.
+| Komponen Utama | Detail Implementasi |
+| :--- | :--- |
+| **Peta Jalan Pekanbaru** | Menempatkan pin *teardrop* dengan ikon dan palet warna resmi tiap kategori (`<CategoryIcon />`), lencana jumlah komunitas terfilter (`Pekanbaru (X Komunitas)`), dan kartu pratinjau mengambang lengkap dengan tombol `Masuk Profil`. |
+| **Alur Pendaftaran Event** | Pengunjung cukup membuka profil komunitas lalu menekan tombol **`Event`** (atau langsung dari `/event`), mengisi nama, kontak WA/email, catatan opsional, dan persetujuan data minimum UU PDP. |
+| **Konfirmasi di Dashboard** | Data pendaftar dan pembaruan kuota peserta langsung masuk secara realtime ke tab **`Pendaftar Event`** milik pengurus komunitas di `/dashboard`. |
 
 ---
 
-## Daftar Rute Aplikasi Web (`repo/`)
+## Arsitektur Peran &amp; Sinkronisasi Realtime
 
-| Rute | Peran Akses | Fungsi Utama |
+Seluruh pengguna mengakses platform melalui **satu portal masuk tunggal (`/masuk`)** tanpa tombol pintasan tersembunyi atau pemisahan form yang membingungkan. Sistem otomatis mengenali peran akun yang masuk (`member`, `community_admin`, `moderator`, `admin`, `developer`) dan menjaga sesi tetap terisolasi per tab browser (`sessionStorage`) sementara perubahan data tersinkronisasi lintas tab dalam **`< 50ms`** via `BroadcastChannel`.
+
+<p align="center">
+  <img src="docs/assets/architecture-realtime.svg" width="100%" alt="Arsitektur Peran Terpadu dan Sinkronisasi Realtime BlocoreX" />
+</p>
+
+### Pemisahan Akses &amp; Keamanan Moderasi
+- **Portal Masuk Tunggal (`/masuk`)**: Tab *Daftar baru* terbuka khusus untuk **Warga / Pencari Komunitas** dan **Pengurus Komunitas** (bebas menggunakan domain email apa saja). Akun **Pengelola Website** (`moderator`, `admin`, `developer`) dikelola secara internal dan langsung diarahkan ke `/admin` saat masuk.
+- **Kunci Operasional Pra-Verifikasi (`/dashboard`)**: Pengurus dengan status komunitas `pending` atau `suspended` otomatis melihat tampilan terkunci—CRUD Event dan daftar peserta hanya aktif setelah disetujui Moderator. Status `revision` menampilkan catatan perbaikan dari Moderator agar pengurus dapat merevisi profil dan mengirim ulang.
+- **Kendali Ekosistem (`/admin`)**: Moderator fokus pada peninjauan komunitas (`Setujui`, `Minta revisi`, `Tangguhkan`) serta penanganan laporan warga; Admin Platform &amp; Developer memiliki akses tambahan pada master kategori, log sinkronisasi realtime, dan reset data simulasi.
+
+---
+
+## Daftar Rute &amp; API
+
+### Rute Aplikasi Web Front-End (`repo/`)
+
+| Rute | Akses | Fungsi Utama |
 | :--- | :--- | :--- |
-| `/` | Publik | Beranda interaktif dengan tur 3D Nusantara → Sumatra → Riau → Kota 3D Pekanbaru |
-| `/komunitas` | Publik | Direktori pencarian komunitas terverifikasi (filter kata kunci, 8 kategori, 11 kecamatan, & urutan) |
-| `/komunitas/[slug]` | Publik & Pratinjau | Profil lengkap komunitas, agenda kegiatan, galeri, peta kecamatan, & pelaporan kendala konten |
-| `/komunitas/[slug]/gabung` | Publik / Anggota | Formulir pengajuan bergabung berprinsip data minimum & persetujuan eksplisit UU PDP |
-| `/event` | Publik | Direktori kegiatan terbuka komunitas lokal (filter status, jenis acara, & kecamatan) |
-| `/event/[id]` | Publik | Detail kegiatan, indikator kuota peserta, & konfirmasi kehadiran instan |
-| `/faq` | Publik | Panduan mekanisme kurasi komunitas, partisipasi warga, & pelindungan data pribadi |
-| `/masuk` | Semua Peran | Portal autentikasi tunggal (deteksi peran otomatis) & pendaftaran warga / pengurus komunitas |
-| `/dashboard` | Pengurus Komunitas | Pengelolaan profil komunitas, CRUD kegiatan realtime, & persetujuan calon anggota |
-| `/admin` | Moderator, Admin, Dev | Moderasi komunitas, penanganan laporan warga, master kategori, & pemantauan log sistem |
+| `/` | Publik | Landing page interaktif dengan tur 3D Nusantara → Sumatra → Riau → Kota 3D Pekanbaru &amp; progress bar vertikal |
+| `/komunitas` | Publik | Direktori komunitas terverifikasi, bar filter terpadu, &amp; peta interaktif Pekanbaru beranimasi (`Lihat Peta`) |
+| `/komunitas/[slug]` | Publik / Pratinjau | Biodata lengkap, visi &amp; misi, jadwal rutin, tab `Tentang` / `Event` / `Galeri`, peta kecamatan, &amp; lapor kendala |
+| `/event` | Publik | Direktori event terbuka komunitas lokal dengan filter status (`Tersedia`, `Segera hadir`, `Berakhir`), jenis acara, &amp; kecamatan |
+| `/event/[id]` | Publik | Detail jadwal &amp; lokasi event, progres kuota peserta, serta form **Daftar Event** berprinsip UU PDP |
+| `/faq` | Publik | Penjelasan kurasi komunitas, pendaftaran event, dan pelindungan data pribadi |
+| `/masuk` | Semua Peran | Autentikasi satu pintu (deteksi peran otomatis) dan registrasi warga / pengurus komunitas |
+| `/dashboard` | Pengurus Komunitas | Manajemen komunitas milik akun aktif: 4 KPI, CRUD Event realtime, konfirmasi **`Pendaftar Event`**, &amp; edit profil |
+| `/admin` | Moderator, Admin, Dev | 6 KPI uji coba Pekanbaru, moderasi status komunitas, tindak lanjut laporan warga, kategori, &amp; log sistem |
+
+<details>
+<summary><strong>Ringkasan 26 Endpoint REST API Back-End (<code>backend/routes/api.php</code>)</strong></summary>
+
+<br />
+
+| Kelompok | Endpoint | Keterangan |
+| :--- | :--- | :--- |
+| **Autentikasi** | `POST /api/auth/register` · `POST /api/auth/login` · `POST /api/auth/logout` · `GET /api/auth/me` | Token Sanctum, validasi registrasi publik tanpa eskalasi peran internal |
+| **Publik** | `GET /api/categories` · `GET /api/communities` · `GET /api/communities/{slug}` · `POST /api/communities/{slug}/join-requests` · `GET /api/events` · `GET /api/events/{idOrSlug}` · `POST /api/events/{idOrSlug}/register` · `POST /api/reports` | Direktori komunitas `approved`, detail profil, pendaftaran event terbuka, &amp; pelaporan informasi |
+| **Dashboard Pengurus** | `GET/POST/PUT /api/dashboard/communities` · `GET/POST/PUT/DELETE /api/dashboard/events` · `GET/PATCH /api/dashboard/join-requests` | Middleware `auth:sanctum` &amp; `role:community_admin,organizer`, scoping kepemilikan komunitas |
+| **Panel Internal** | `GET /api/admin/stats` · `GET /api/admin/communities` · `PATCH /api/admin/communities/{id}/moderate` · `GET/PATCH /api/admin/reports` · `POST/PUT/DELETE /api/admin/categories` | Middleware `role:admin,moderator,developer` (CRUD kategori khusus `admin,developer`) |
+
+</details>
 
 ---
 
 ## Tech Stack
 
-### Front-End Web (`repo/`)
-- **Core**: Next.js 16 (App Router) · React 19 · TypeScript (`strict: true`)
-- **UI & Design System**: Tailwind CSS v4 · Light Civic Glassmorphism Tokens · Lucide Icons · React Bits (`SplitText`, `CountUp`, `SpotlightCard`, `BlurText`, `AnimatedContent`, `ShinyText`, `Magnet`)
-- **3D & Motion**: Three.js · `@react-three/fiber` · `@react-three/drei` · GSAP `ScrollTrigger` · Lenis Smooth Scroll · Motion
-- **State, Realtime & Validation**: Zustand (`localStorage` + isolasi sesi `sessionStorage` + `BroadcastChannel`) · React Hook Form · Zod · Skema SQL & RLS (`repo/supabase/schema.sql`)
-
-### Back-End REST API (`backend/`)
-- **Core**: Laravel 13 · PHP 8.2+ · MySQL
-- **Auth & Security**: Laravel Sanctum Token Authentication · Middleware Role-Based Access Control (`EnsureRole`) · CORS terkonfigurasi
-- **Cakupan API**: **26 REST API endpoints** (`PublicController`, `DashboardController`, `AdminController`, `AuthController`), 6 migrasi tabel relasional, `BlocorexSeeder` ekosistem Pekanbaru, serta 7 *automated feature tests* PHPUnit.
+- **Front-End (`repo/`)**: Next.js 16 (App Router, `--webpack`) · React 19 · TypeScript (`strict: true`) · Tailwind CSS v4 · Three.js (`@react-three/fiber`, `@react-three/drei`) · Leaflet `1.9.4` · GSAP `ScrollTrigger` · Lenis · Motion · React Bits (`SplitText`, `CountUp`, `SpotlightCard`, `BlurText`, `AnimatedContent`, `ShinyText`, `Magnet`) · Zustand · React Hook Form · Zod · Skema SQL &amp; RLS (`repo/supabase/schema.sql`).
+- **Back-End (`backend/`)**: Laravel 13 · PHP 8.2+ · MySQL · Laravel Sanctum · Middleware RBAC (`EnsureRole`) · 6 migrasi relasional · `BlocorexSeeder` · 7 *feature tests* PHPUnit (`BlocorexApiTest`).
 
 ---
 
@@ -92,46 +129,47 @@ BlocoreX memisahkan hak akses secara tegas antara **Warga/Pengguna**, **Pengurus
 ```text
 BlocoreX/
 ├── docs/
-│   └── assets/                  # Ilustrasi SVG beranimasi untuk dokumentasi repositori
+│   └── assets/                        # Ilustrasi SVG beranimasi dokumentasi (strict XML)
 │       ├── hero-banner.svg
 │       ├── scroll-journey-3d.svg
+│       ├── map-and-event-flow.svg
 │       ├── architecture-realtime.svg
 │       └── wave-divider.svg
-├── repo/                        # Aplikasi Front-End Next.js 16 + Three.js 3D
-│   ├── public/                  # Logo resmi, GeoJSON Indonesia (id.topo.json), & model 3D (city.glb)
-│   ├── scripts/                 # Utilitas pembangun data geospasial (build-geo.ts)
+├── repo/                              # Aplikasi Front-End Next.js 16 + 3D + Leaflet
+│   ├── public/                        # Logo resmi BlocoreX, GeoJSON (id.topo.json), & model city.glb
+│   ├── scripts/                       # Script pembangun peta topo/geo Indonesia (build-geo.ts)
 │   ├── src/
-│   │   ├── adapters/            # Feature flags & structured logger
-│   │   ├── app/                 # 10 rute Next.js App Router
-│   │   ├── components/          # UI primitives, Glass, Layout, React Bits, & Scene 3D
-│   │   ├── domain/              # Kontrak tipe data & port repositori
-│   │   ├── lib/                 # Store Zustand, i18n, seed data Pekanbaru, & helper geospasial
-│   │   └── styles/              # Design tokens & global styles Tailwind v4
-│   └── supabase/                # Skema SQL PostgreSQL & kebijakan RLS
-├── backend/                     # Aplikasi Back-End REST API Laravel 13 + MySQL
-│   ├── app/                     # Models, Controllers (Auth, Public, Dashboard, Admin), & Middleware RBAC
-│   ├── database/                # 6 Migrations & BlocorexSeeder
-│   ├── routes/api.php           # Definisi 26 endpoint REST API
-│   └── tests/Feature/           # Pengujian otomatis endpoint API & otorisasi peran
-├── package.json                 # Skrip wrapper workspace pnpm
+│   │   ├── adapters/                  # Feature flags & structured logger
+│   │   ├── app/                       # Halaman App Router (/, /komunitas, /event, /faq, /masuk, /dashboard, /admin)
+│   │   ├── components/                # UI primitives, Glass, Layout, Map (Leaflet), React Bits, & Scene 3D
+│   │   ├── domain/                    # Kontrak tipe domain & port repositori
+│   │   ├── lib/                       # Zustand store, seed data Pekanbaru, i18n, & helper geospasial
+│   │   └── styles/                    # Design tokens & Tailwind v4 globals
+│   └── supabase/                      # Skema PostgreSQL & kebijakan Row Level Security (RLS)
+├── backend/                           # REST API Back-End Laravel 13 + MySQL
+│   ├── app/                           # Models, Controllers (Auth, Public, Dashboard, Admin), & Middleware RBAC
+│   ├── database/                      # 6 Migrations & BlocorexSeeder
+│   ├── routes/api.php                 # Definisi 26 endpoint REST API
+│   └── tests/Feature/                 # Pengujian otomatis otorisasi peran, moderasi, & pendaftaran
+├── package.json                       # Script wrapper workspace pnpm
 └── pnpm-workspace.yaml
 ```
 
 ---
 
-## Cara Menjalankan Proyek di Lokal
+## Cara Menjalankan Proyek
 
-### 1. Menjalankan Aplikasi Web Front-End (`repo/`)
+### 1. Aplikasi Web Front-End (`repo/`)
 
 ```bash
-# Pasang seluruh dependensi
+# Pasang seluruh dependensi workspace
 pnpm install
 
 # Jalankan server pengembangan (http://localhost:3000)
 pnpm --dir repo run dev
 ```
 
-Pemeriksaan kualitas kode dan build produksi:
+Verifikasi kode &amp; build produksi:
 
 ```bash
 pnpm --dir repo run typecheck
@@ -139,9 +177,9 @@ pnpm --dir repo run lint
 pnpm --dir repo run build
 ```
 
-### 2. Menjalankan REST API Back-End (`backend/`)
+### 2. REST API Back-End (`backend/`)
 
-Pastikan layanan **MySQL** aktif dan database `blocorex` (serta `blocorex_test` jika ingin menjalankan pengujian otomatis) sudah dibuat:
+Pastikan layanan **MySQL** aktif dan database `blocorex` (serta `blocorex_test` untuk pengujian) sudah dibuat:
 
 ```bash
 cd backend

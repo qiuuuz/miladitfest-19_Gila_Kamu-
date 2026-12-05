@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="100%" height="100%" role="img" aria-label="Peta Interaktif Pekanbaru dan Alur Pendaftaran Event BlocoreX">
+  <defs>
+    <linearGradient id="panelBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FBFF" />
+      <stop offset="100%" stop-color="#EBF3FF" />
+    </linearGradient>
+    <filter id="cardElev" x="-10%" y="-12%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#071A3C" flood-opacity="0.08" />
+    </filter>
+    <clipPath id="miniMapClip">
+      <rect x="20" y="54" width="516" height="226" rx="16" />
+    </clipPath>
+  </defs>
+
+  <style>
+    .font-ui {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    }
+    @keyframes pinBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes flowRight {
+      to { stroke-dashoffset: -32; }
+    }
+    .pin-1 { animation: pinBounce 2.8s ease-in-out infinite; }
+    .pin-2 { animation: pinBounce 3.2s ease-in-out 0.4s infinite; }
+    .pin-3 { animation: pinBounce 3.0s ease-in-out 0.8s infinite; }
+    .event-pipe {
+      stroke-dasharray: 5 5;
+      animation: flowRight 1.6s linear infinite;
+    }
+  </style>
+
+  <g class="font-ui">
+    <!-- Outer Frame -->
+    <rect x="1" y="1" width="1198" height="318" rx="24" fill="url(#panelBg)" stroke="#DCE6F5" stroke-width="2" />
+
+    <!-- LEFT MODULE: PETA INTERAKTIF KOTA PEKANBARU -->
+    <g transform="translate(26, 20)" filter="url(#cardElev)">
+      <rect width="556" height="280" rx="20" fill="#FFFFFF" stroke="#CFE0F8" stroke-width="1.5" />
+      <text x="22" y="32" font-size="14" font-weight="800" fill="#071A3C">
+        1. PETA INTERAKTIF PEKANBARU (/komunitas)
+      </text>
+      <rect x="424" y="15" width="112" height="26" rx="13" fill="#0B63F6" />
+      <text x="480" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">Lihat Peta</text>
+
+      <!-- Stylized City Map Canvas -->
+      <g clip-path="url(#miniMapClip)">
+        <rect x="20" y="54" width="516" height="226" fill="#EFF5FD" />
+        <!-- Sungai Siak Ribbon -->
+        <path d="M 18,98 C 120,76 230,118 335,96 C 415,80 480,92 542,74" fill="none" stroke="#93C5FD" stroke-width="16" stroke-opacity="0.7" />
+        <!-- Major Roads -->
+        <path d="M 278,50 L 268,284" fill="none" stroke="#FCD34D" stroke-width="5" />
+        <path d="M 20,174 L 538,162" fill="none" stroke="#FDE68A" stroke-width="4" />
+        <path d="M 140,52 L 154,284" fill="none" stroke="#FFFFFF" stroke-width="3.5" />
+        <path d="M 380,52 L 402,284" fill="none" stroke="#FFFFFF" stroke-width="3.5" />
+        <path d="M 20,225 L 538,236" fill="none" stroke="#FFFFFF" stroke-width="3" />
+        <!-- Green Parks -->
+        <rect x="292" y="180" width="46" height="32" rx="8" fill="#BBF7D0" fill-opacity="0.75" />
+        <rect x="424" y="114" width="68" height="38" rx="10" fill="#BBF7D0" fill-opacity="0.7" />
+
+        <!-- Top-right Count Badge -->
+        <rect x="374" y="66" width="148" height="24" rx="12" fill="#FFFFFF" stroke="#DCE6F5" />
+        <text x="448" y="82" text-anchor="middle" font-size="10.5" font-weight="700" fill="#071A3C">
+          Pekanbaru (9 Komunitas)
+        </text>
+
+        <!-- Teardrop Category Pins -->
+        <!-- Pin Green (Lingkungan) -->
+        <g transform="translate(274, 128)" class="pin-1">
+          <path d="M 0,0 C -11,-11 -14,-21 -14,-27 A 14,14 0 1 1 14,-27 C 14,-21 11,-11 0,0 Z" fill="#10B981" stroke="#FFFFFF" stroke-width="2.5" />
+          <circle cx="0" cy="-27" r="5" fill="#FFFFFF" />
+        </g>
+        <!-- Pin Blue (Pendidikan / Teknologi) -->
+        <g transform="translate(362, 186)" class="pin-2">
+          <path d="M 0,0 C -11,-11 -14,-21 -14,-27 A 14,14 0 1 1 14,-27 C 14,-21 11,-11 0,0 Z" fill="#0B63F6" stroke="#FFFFFF" stroke-width="2.5" />
+          <circle cx="0" cy="-27" r="5" fill="#FFFFFF" />
+        </g>
+        <!-- Pin Amber (Seni Budaya) -->
+        <g transform="translate(442, 224)" class="pin-3">
+          <path d="M 0,0 C -10,-10 -12,-18 -12,-24 A 12,12 0 1 1 12,-24 C 12,-18 10,-10 0,0 Z" fill="#D97706" stroke="#FFFFFF" stroke-width="2.2" />
+          <circle cx="0" cy="-24" r="4" fill="#FFFFFF" />
+        </g>
+
+        <!-- Floating Left Preview Card (just like the implemented map!) -->
+        <g transform="translate(34, 72)" filter="url(#cardElev)">
+          <rect width="206" height="190" rx="14" fill="#FFFFFF" stroke="#DCE6F5" stroke-width="1.2" />
+          <rect x="0" y="0" width="206" height="62" rx="14" fill="#0B4F3A" />
+          <rect x="0" y="48" width="206" height="14" fill="#0B4F3A" />
+          <rect x="12" y="34" width="90" height="20" rx="10" fill="#10B981" />
+          <text x="57" y="48" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">Lingkungan</text>
+
+          <rect x="12" y="74" width="32" height="32" rx="8" fill="#ECFDF5" />
+          <text x="28" y="94" text-anchor="middle" font-size="11" font-weight="800" fill="#059669">SB</text>
+          <text x="52" y="88" font-size="12" font-weight="800" fill="#071A3C">Sahabat Bumi</text>
+          <text x="52" y="103" font-size="10.5" fill="#64748B">Kec. Tenayan Raya</text>
+
+          <text x="12" y="126" font-size="10.5" fill="#475569">Aksi bersih tepian Sungai</text>
+          <text x="12" y="140" font-size="10.5" fill="#475569">Siak &amp; tanam pohon warga.</text>
+
+          <line x1="12" y1="150" x2="194" y2="150" stroke="#E2ECFA" />
+          <text x="12" y="172" font-size="10" font-weight="600" fill="#64748B">1 Event Digelar</text>
+          <rect x="114" y="156" width="80" height="24" rx="7" fill="#0B63F6" />
+          <text x="154" y="172" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">Masuk Profil ↗</text>
+        </g>
+      </g>
+    </g>
+
+    <!-- RIGHT MODULE: ALUR PENDAFTARAN EVENT & OPEN GATE -->
+    <g transform="translate(618, 20)" filter="url(#cardElev)">
+      <rect width="556" height="280" rx="20" fill="#FFFFFF" stroke="#CFE0F8" stroke-width="1.5" />
+      <text x="22" y="32" font-size="14" font-weight="800" fill="#071A3C">
+        2. ALUR EVENT &amp; OPEN GATE (/event/[id] → /dashboard)
+      </text>
+      <rect x="434" y="15" width="102" height="26" rx="13" fill="#ECFDF5" stroke="#A7F3D0" />
+      <text x="485" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">UU PDP Ready</text>
+
+      <!-- Connecting Pipeline Lines -->
+      <path id="evFlow1" d="M 164,124 L 194,124" fill="none" stroke="#0B63F6" stroke-width="2" class="event-pipe" />
+      <path id="evFlow2" d="M 358,124 L 388,124" fill="none" stroke="#059669" stroke-width="2" class="event-pipe" />
+
+      <circle r="4" fill="#0B63F6">
+        <animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#evFlow1" /></animateMotion>
+      </circle>
+      <circle r="4" fill="#059669">
+        <animateMotion dur="1.4s" begin="0.5s" repeatCount="indefinite"><mpath href="#evFlow2" /></animateMotion>
+      </circle>
+
+      <!-- Step Card A -->
+      <g transform="translate(22, 62)">
+        <rect width="142" height="132" rx="14" fill="#F8FBFF" stroke="#CFE0F8" />
+        <rect x="12" y="14" width="60" height="20" rx="10" fill="#EFF6FF" />
+        <text x="42" y="28" text-anchor="middle" font-size="10" font-weight="800" fill="#0B63F6">LANGKAH 1</text>
+        <text x="12" y="54" font-size="12.5" font-weight="800" fill="#071A3C">Profil Komunitas</text>
+        <text x="12" y="74" font-size="11" fill="#475569">Klik tombol Event →</text>
+        <text x="12" y="90" font-size="11" fill="#475569">di profil komunitas</text>
+        <text x="12" y="114" font-size="10.5" font-weight="700" fill="#0B63F6">/komunitas/[slug]</text>
+      </g>
+
+      <!-- Step Card B -->
+      <g transform="translate(194, 62)">
+        <rect width="164" height="132" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.4" />
+        <rect x="12" y="14" width="60" height="20" rx="10" fill="#0B63F6" />
+        <text x="42" y="28" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">LANGKAH 2</text>
+        <text x="12" y="54" font-size="12.5" font-weight="800" fill="#071A3C">Daftar Event</text>
+        <text x="12" y="74" font-size="11" fill="#334155">Isi nama, kontak WA,</text>
+        <text x="12" y="90" font-size="11" fill="#334155">catatan &amp; izin UU PDP</text>
+        <text x="12" y="114" font-size="10.5" font-weight="700" fill="#0B63F6">/event/[id]</text>
+      </g>
+
+      <!-- Step Card C -->
+      <g transform="translate(388, 62)">
+        <rect width="146" height="132" rx="14" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.4" />
+        <rect x="12" y="14" width="60" height="20" rx="10" fill="#059669" />
+        <text x="42" y="28" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">LANGKAH 3</text>
+        <text x="12" y="54" font-size="12.5" font-weight="800" fill="#071A3C">Konfirmasi Hadir</text>
+        <text x="12" y="74" font-size="11" fill="#334155">Masuk realtime ke tab</text>
+        <text x="12" y="90" font-size="11" fill="#334155">Pendaftar Event</text>
+        <text x="12" y="114" font-size="10.5" font-weight="700" fill="#059669">/dashboard</text>
+      </g>
+
+      <!-- Live Quota Bar Simulation at Bottom of Right Card -->
+      <g transform="translate(22, 212)">
+        <rect width="512" height="46" rx="12" fill="#F8FBFF" stroke="#DCE6F5" />
+        <text x="16" y="20" font-size="11" font-weight="700" fill="#071A3C">
+          Simulasi Kuota Peserta Realtime &amp; Broadcast Lintas Tab
+        </text>
+        <text x="496" y="20" text-anchor="end" font-size="11" font-weight="700" fill="#0B63F6">
+          Kuota Tersinkron Otomatis
+        </text>
+        <rect x="16" y="29" width="480" height="7" rx="3.5" fill="#DCE6F5" />
+        <rect x="16" y="29" width="180" height="7" rx="3.5" fill="#0B63F6">
+          <animate attributeName="width" values="180;390;390;180" keyTimes="0;0.55;0.85;1" dur="5s" repeatCount="indefinite" />
+        </rect>
+      </g>
+    </g>
+  </g>
+</svg>

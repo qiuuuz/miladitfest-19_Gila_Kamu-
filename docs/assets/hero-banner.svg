@@ -1,51 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="100%" height="100%" role="img" aria-label="BlocoreX — Platform Penemuan dan Partisipasi Komunitas Lokal Kota Pekanbaru">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="100%" height="100%" role="img" aria-label="BlocoreX — Platform Penemuan dan Partisipasi Komunitas Lokal Kota Pekanbaru">
   <defs>
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F6FAFF" />
-      <stop offset="52%" stop-color="#EBF3FF" />
+      <stop offset="0%" stop-color="#F8FBFF" />
+      <stop offset="50%" stop-color="#EDF4FF" />
       <stop offset="100%" stop-color="#DCEBFF" />
     </linearGradient>
 
     <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#071A3C" />
-      <stop offset="60%" stop-color="#0B46B8" />
+      <stop offset="55%" stop-color="#0B46B8" />
       <stop offset="100%" stop-color="#0B63F6" />
     </linearGradient>
 
     <linearGradient id="riauTop" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#3898FF" />
+      <stop offset="0%" stop-color="#389BFF" />
       <stop offset="100%" stop-color="#0B63F6" />
     </linearGradient>
 
     <linearGradient id="cardGlass" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92" />
-      <stop offset="100%" stop-color="#F4F8FF" stop-opacity="0.82" />
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.94" />
+      <stop offset="100%" stop-color="#F4F8FF" stop-opacity="0.86" />
     </linearGradient>
 
     <radialGradient id="orbBlue" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.24" />
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.22" />
       <stop offset="100%" stop-color="#3B82F6" stop-opacity="0" />
     </radialGradient>
 
     <radialGradient id="orbCyan" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.18" />
+      <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.16" />
       <stop offset="100%" stop-color="#06B6D4" stop-opacity="0" />
     </radialGradient>
 
-    <pattern id="civicGrid" width="36" height="36" patternUnits="userSpaceOnUse">
-      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#93C5FD" stroke-width="0.7" stroke-opacity="0.28" />
+    <pattern id="civicGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#93C5FD" stroke-width="0.65" stroke-opacity="0.26" />
     </pattern>
 
     <filter id="softShadow" x="-12%" y="-12%" width="124%" height="128%">
-      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#071A3C" flood-opacity="0.09" />
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#071A3C" flood-opacity="0.09" />
     </filter>
 
     <filter id="riauGlow" x="-25%" y="-25%" width="150%" height="150%">
-      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#0B63F6" flood-opacity="0.38" />
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0B63F6" flood-opacity="0.36" />
     </filter>
 
     <clipPath id="bannerClip">
-      <rect x="0" y="0" width="1200" height="380" rx="28" />
+      <rect x="0" y="0" width="1200" height="400" rx="28" />
     </clipPath>
   </defs>
 
@@ -55,19 +55,15 @@
     }
     @keyframes floatSlow {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-7px); }
+      50% { transform: translateY(-6px); }
     }
     @keyframes floatReverse {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(6px); }
+      50% { transform: translateY(5px); }
     }
     @keyframes riauElevate {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-6px); }
-    }
-    @keyframes pulseRing {
-      0% { r: 6px; opacity: 0.9; stroke-width: 2.5px; }
-      100% { r: 34px; opacity: 0; stroke-width: 0.8px; }
     }
     @keyframes dashMove {
       to { stroke-dashoffset: -48; }
@@ -76,155 +72,152 @@
       0%, 100% { opacity: 1; }
       50% { opacity: 0.35; }
     }
-    .riau-lift {
-      animation: riauElevate 3.8s ease-in-out infinite;
-    }
-    .pin-card-1 {
-      animation: floatSlow 4.2s ease-in-out infinite;
-    }
-    .pin-card-2 {
-      animation: floatReverse 4.8s ease-in-out infinite;
-    }
+    .riau-lift { animation: riauElevate 4s ease-in-out infinite; }
+    .pin-card-1 { animation: floatSlow 4.2s ease-in-out infinite; }
+    .pin-card-2 { animation: floatReverse 4.8s ease-in-out infinite; }
     .tour-spline {
       stroke-dasharray: 6 6;
       animation: dashMove 2.4s linear infinite;
     }
-    .live-dot {
-      animation: ledBlink 2s ease-in-out infinite;
-    }
+    .live-dot { animation: ledBlink 2s ease-in-out infinite; }
   </style>
 
   <g clip-path="url(#bannerClip)">
-    <!-- Canvas & Grid -->
-    <rect width="1200" height="380" fill="url(#bgGrad)" />
-    <rect width="1200" height="380" fill="url(#civicGrid)" />
+    <!-- Background & Civic Grid -->
+    <rect width="1200" height="400" fill="url(#bgGrad)" />
+    <rect width="1200" height="400" fill="url(#civicGrid)" />
 
-    <!-- Animated Aurora Orbs -->
-    <circle cx="920" cy="90" r="220" fill="url(#orbBlue)">
-      <animate attributeName="cx" values="920;880;920" dur="9s" repeatCount="indefinite" />
-      <animate attributeName="cy" values="90;130;90" dur="9s" repeatCount="indefinite" />
+    <!-- Animated Aurora Glow -->
+    <circle cx="910" cy="85" r="240" fill="url(#orbBlue)">
+      <animate attributeName="cx" values="910;865;910" dur="10s" repeatCount="indefinite" />
+      <animate attributeName="cy" values="85;125;85" dur="10s" repeatCount="indefinite" />
     </circle>
-    <circle cx="660" cy="310" r="190" fill="url(#orbCyan)">
-      <animate attributeName="cx" values="660;710;660" dur="11s" repeatCount="indefinite" />
+    <circle cx="620" cy="340" r="210" fill="url(#orbCyan)">
+      <animate attributeName="cx" values="620;675;620" dur="12s" repeatCount="indefinite" />
     </circle>
 
-    <!-- Outer Border -->
-    <rect x="1" y="1" width="1198" height="378" rx="27" fill="none" stroke="#CFE0F8" stroke-width="2" />
+    <!-- Frame Border -->
+    <rect x="1" y="1" width="1198" height="398" rx="27" fill="none" stroke="#CFE0F8" stroke-width="2" />
 
-    <!-- LEFT COLUMN: BRANDING & HEADLINE -->
-    <g transform="translate(56, 48)" class="font-ui">
-      <!-- Top SDG Pill -->
-      <rect x="0" y="0" width="292" height="30" rx="15" fill="#FFFFFF" stroke="#DCE6F5" stroke-width="1.2" />
+    <!-- LEFT COLUMN: BRANDING & CORE PILLARS -->
+    <g transform="translate(52, 42)" class="font-ui">
+      <!-- Top Status Pill -->
+      <rect x="0" y="0" width="308" height="30" rx="15" fill="#FFFFFF" stroke="#DCE6F5" stroke-width="1.2" />
       <circle cx="17" cy="15" r="4.5" fill="#10B981" class="live-dot" />
-      <text x="30" y="19.5" font-size="12" font-weight="700" fill="#071A3C" letter-spacing="0.3">
+      <text x="30" y="19.5" font-size="11.5" font-weight="700" fill="#071A3C" letter-spacing="0.4">
         SDG 11 · KOTA PEKANBARU, RIAU
       </text>
 
       <!-- Official Logo + Wordmark -->
-      <g transform="translate(0, 50)">
-        <rect x="0" y="0" width="58" height="58" rx="16" fill="#FFFFFF" stroke="#DCE6F5" stroke-width="1.5" filter="url(#softShadow)" />
+      <g transform="translate(0, 48)">
+        <rect x="0" y="0" width="60" height="60" rx="17" fill="#FFFFFF" stroke="#DCE6F5" stroke-width="1.5" filter="url(#softShadow)" />
         <image
           x="7"
           y="7"
-          width="44"
-          height="44"
+          width="46"
+          height="46"
           href="data:image/png;base64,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"
         />
-        <text x="72" y="42" font-size="44" font-weight="800" fill="#071A3C" letter-spacing="-1">
+        <text x="74" y="44" font-size="44" font-weight="800" fill="#071A3C" letter-spacing="-1">
           Blocore<tspan fill="#0B63F6">X</tspan>
         </text>
       </g>
 
       <!-- Tagline -->
-      <text x="0" y="148" font-size="24" font-weight="700" fill="url(#brandGrad)" letter-spacing="-0.3">
+      <text x="0" y="148" font-size="23" font-weight="700" fill="url(#brandGrad)" letter-spacing="-0.3">
         Temukan Komunitas. Mulai Berkontribusi.
       </text>
-      <text x="0" y="178" font-size="14.5" font-weight="400" fill="#3B5075">
-        Platform penemuan dan partisipasi komunitas lokal berbasis tur spasial 3D
+      <text x="0" y="177" font-size="14" font-weight="400" fill="#3B5075">
+        Platform penemuan komunitas &amp; pendaftaran event lokal Kota Pekanbaru
       </text>
-      <text x="0" y="200" font-size="14.5" font-weight="400" fill="#3B5075">
-        untuk menghubungkan warga, pengurus komunitas, dan ekosistem Kota Pekanbaru.
+      <text x="0" y="198" font-size="14" font-weight="400" fill="#3B5075">
+        berbasis tur spasial 3D, peta interaktif, dan sinkronisasi realtime.
       </text>
 
-      <!-- Tech & Feature Badges -->
-      <g transform="translate(0, 226)" font-size="12" font-weight="600">
-        <rect x="0" y="0" width="112" height="30" rx="10" fill="#FFFFFF" stroke="#CFE0F8" />
-        <text x="56" y="19" text-anchor="middle" fill="#0B63F6">Next.js 16 + R3F</text>
+      <!-- Tech & Feature Badges (2 Balanced Rows) -->
+      <g transform="translate(0, 222)" font-size="11.5" font-weight="700">
+        <rect x="0" y="0" width="128" height="28" rx="9" fill="#FFFFFF" stroke="#CFE0F8" />
+        <text x="64" y="18" text-anchor="middle" fill="#0B63F6">Next.js 16 + R3F 3D</text>
 
-        <rect x="122" y="0" width="128" height="30" rx="10" fill="#FFFFFF" stroke="#CFE0F8" />
-        <text x="186" y="19" text-anchor="middle" fill="#071A3C">Laravel 13 + MySQL</text>
+        <rect x="138" y="0" width="136" height="28" rx="9" fill="#FFFFFF" stroke="#CFE0F8" />
+        <text x="206" y="18" text-anchor="middle" fill="#071A3C">Laravel 13 + MySQL</text>
 
-        <rect x="260" y="0" width="124" height="30" rx="10" fill="#FFFFFF" stroke="#CFE0F8" />
-        <text x="322" y="19" text-anchor="middle" fill="#0284C7">Realtime &lt;50ms</text>
+        <rect x="284" y="0" width="126" height="28" rx="9" fill="#FFFFFF" stroke="#CFE0F8" />
+        <text x="347" y="18" text-anchor="middle" fill="#0284C7">Leaflet Maps PKU</text>
 
-        <rect x="394" y="0" width="120" height="30" rx="10" fill="#FFFFFF" stroke="#CFE0F8" />
-        <text x="454" y="19" text-anchor="middle" fill="#059669">Prinsip UU PDP</text>
+        <rect x="0" y="38" width="136" height="28" rx="9" fill="#FFFFFF" stroke="#CFE0F8" />
+        <text x="68" y="56" text-anchor="middle" fill="#059669">Sync Realtime &lt;50ms</text>
+
+        <rect x="146" y="38" width="136" height="28" rx="9" fill="#FFFFFF" stroke="#CFE0F8" />
+        <text x="214" y="56" text-anchor="middle" fill="#0B63F6">Event &amp; Open Gate</text>
+
+        <rect x="292" y="38" width="118" height="28" rx="9" fill="#FFFFFF" stroke="#CFE0F8" />
+        <text x="351" y="56" text-anchor="middle" fill="#047857">Prinsip UU PDP</text>
       </g>
 
       <!-- Team Credit -->
-      <text x="0" y="284" font-size="12" font-weight="600" fill="#64748B">
+      <text x="0" y="320" font-size="12" font-weight="600" fill="#64748B">
         Tim “Gila Kamu?” — Universitas Muhammadiyah Riau
       </text>
     </g>
 
     <!-- RIGHT COLUMN: ANIMATED 3D ARCHIPELAGO -> RIAU -> PEKANBARU STAGE -->
-    <g transform="translate(650, 34)" class="font-ui">
+    <g transform="translate(632, 34)" class="font-ui">
       <rect
         x="0"
         y="0"
-        width="498"
-        height="312"
+        width="516"
+        height="332"
         rx="24"
         fill="url(#cardGlass)"
         stroke="#FFFFFF"
         stroke-width="2"
         filter="url(#softShadow)"
       />
-      <rect x="0" y="0" width="498" height="312" rx="24" fill="none" stroke="#CFE0F8" stroke-width="1" />
+      <rect x="0" y="0" width="516" height="332" rx="24" fill="none" stroke="#CFE0F8" stroke-width="1" />
 
       <!-- Mini Window Header -->
       <circle cx="24" cy="22" r="4.5" fill="#FCA5A5" />
       <circle cx="38" cy="22" r="4.5" fill="#FCD34D" />
       <circle cx="52" cy="22" r="4.5" fill="#6EE7B7" />
-      <text x="474" y="26" text-anchor="end" font-size="11" font-weight="600" fill="#64748B">
+      <text x="492" y="26" text-anchor="end" font-size="11" font-weight="600" fill="#64748B">
         0.51° LU · 101.45° BT · Tur Spasial 3D
       </text>
-      <line x1="16" y1="38" x2="482" y2="38" stroke="#E2ECFA" stroke-width="1" />
+      <line x1="16" y1="38" x2="500" y2="38" stroke="#E2ECFA" stroke-width="1" />
 
       <!-- Isometric Sea Grid Plane -->
-      <polygon points="50,235 255,140 462,212 258,295" fill="#E6F1FF" stroke="#BFDBFE" stroke-width="1" />
-      <line x1="102" y1="211" x2="308" y2="275" stroke="#CFE2FC" stroke-width="0.8" />
-      <line x1="154" y1="187" x2="360" y2="254" stroke="#CFE2FC" stroke-width="0.8" />
-      <line x1="206" y1="163" x2="412" y2="233" stroke="#CFE2FC" stroke-width="0.8" />
-      <line x1="145" y1="255" x2="345" y2="171" stroke="#CFE2FC" stroke-width="0.8" />
-      <line x1="205" y1="276" x2="405" y2="191" stroke="#CFE2FC" stroke-width="0.8" />
+      <polygon points="52,248 265,146 476,222 264,310" fill="#E6F1FF" stroke="#BFDBFE" stroke-width="1" />
+      <line x1="106" y1="223" x2="318" y2="290" stroke="#CFE2FC" stroke-width="0.8" />
+      <line x1="158" y1="197" x2="370" y2="266" stroke="#CFE2FC" stroke-width="0.8" />
+      <line x1="212" y1="171" x2="424" y2="244" stroke="#CFE2FC" stroke-width="0.8" />
+      <line x1="148" y1="269" x2="354" y2="178" stroke="#CFE2FC" stroke-width="0.8" />
+      <line x1="208" y1="291" x2="416" y2="200" stroke="#CFE2FC" stroke-width="0.8" />
 
-      <!-- Outer Nusantara Extruded Islands (Kalimantan, Jawa, Sulawesi stylized isometric) -->
       <!-- Kalimantan -->
       <g opacity="0.88">
-        <polygon points="275,168 325,152 356,174 334,198 286,194" fill="#BBD5FA" transform="translate(0, 6)" />
-        <polygon points="275,168 325,152 356,174 334,198 286,194" fill="#F5F9FF" stroke="#8AB9F7" stroke-width="1.2" />
+        <polygon points="282,175 335,158 368,182 345,208 294,202" fill="#BBD5FA" transform="translate(0, 6)" />
+        <polygon points="282,175 335,158 368,182 345,208 294,202" fill="#F5F9FF" stroke="#8AB9F7" stroke-width="1.2" />
       </g>
       <!-- Sulawesi -->
       <g opacity="0.82">
-        <polygon points="376,176 404,168 414,186 392,204 374,194" fill="#BBD5FA" transform="translate(0, 5)" />
-        <polygon points="376,176 404,168 414,186 392,204 374,194" fill="#F5F9FF" stroke="#8AB9F7" stroke-width="1.2" />
+        <polygon points="388,184 418,176 428,194 405,212 386,202" fill="#BBD5FA" transform="translate(0, 5)" />
+        <polygon points="388,184 418,176 428,194 405,212 386,202" fill="#F5F9FF" stroke="#8AB9F7" stroke-width="1.2" />
       </g>
       <!-- Jawa -->
       <g opacity="0.9">
-        <polygon points="236,246 322,256 334,267 244,259" fill="#BBD5FA" transform="translate(0, 6)" />
-        <polygon points="236,246 322,256 334,267 244,259" fill="#F8FBFF" stroke="#8AB9F7" stroke-width="1.2" />
+        <polygon points="242,258 332,268 345,280 250,271" fill="#BBD5FA" transform="translate(0, 6)" />
+        <polygon points="242,258 332,268 345,280 250,271" fill="#F8FBFF" stroke="#8AB9F7" stroke-width="1.2" />
       </g>
 
       <!-- Sumatra Base Extrusion -->
       <g>
         <polygon
-          points="96,158 134,150 228,224 202,244 148,214"
+          points="96,164 136,155 234,234 206,256 150,224"
           fill="#B9D5FA"
           transform="translate(0, 8)"
         />
         <polygon
-          points="96,158 134,150 228,224 202,244 148,214"
+          points="96,164 136,155 234,234 206,256 150,224"
           fill="#FFFFFF"
           stroke="#7FB3F5"
           stroke-width="1.4"
@@ -233,36 +226,34 @@
 
       <!-- Animated Elevated Provinsi Riau (3D Extruded Block) -->
       <g class="riau-lift" filter="url(#riauGlow)">
-        <!-- 3D Side Extrusion -->
         <polygon
-          points="138,172 184,165 206,186 178,205 142,194"
+          points="140,178 188,171 210,193 181,213 144,201"
           fill="#0A48C2"
           transform="translate(0, 10)"
         />
-        <!-- 3D Top Face -->
         <polygon
-          points="138,172 184,165 206,186 178,205 142,194"
+          points="140,178 188,171 210,193 181,213 144,201"
           fill="url(#riauTop)"
           stroke="#BAE6FD"
           stroke-width="1.5"
         />
 
-        <!-- Pekanbaru Sonar Pulse Rings -->
-        <circle cx="172" cy="184" r="6" fill="none" stroke="#FFFFFF">
+        <!-- Pekanbaru Radar Pulse Rings -->
+        <circle cx="175" cy="191" r="6" fill="none" stroke="#FFFFFF">
           <animate attributeName="r" values="5;28" dur="2.4s" repeatCount="indefinite" />
           <animate attributeName="opacity" values="0.95;0" dur="2.4s" repeatCount="indefinite" />
         </circle>
-        <circle cx="172" cy="184" r="6" fill="none" stroke="#7DD3FC">
+        <circle cx="175" cy="191" r="6" fill="none" stroke="#7DD3FC">
           <animate attributeName="r" values="5;28" dur="2.4s" begin="1.2s" repeatCount="indefinite" />
           <animate attributeName="opacity" values="0.85;0" dur="2.4s" begin="1.2s" repeatCount="indefinite" />
         </circle>
-        <circle cx="172" cy="184" r="4.5" fill="#FFFFFF" />
+        <circle cx="175" cy="191" r="4.5" fill="#FFFFFF" />
       </g>
 
       <!-- Camera Tour Flight Spline (Nusantara -> Sumatra -> Riau) -->
       <path
         id="cameraFlightPath"
-        d="M 418,196 C 350,132 252,126 172,178"
+        d="M 432,204 C 360,136 258,132 175,186"
         fill="none"
         stroke="#0B63F6"
         stroke-width="2"
@@ -277,25 +268,25 @@
 
       <!-- Floating Glass Pin 1: Pekanbaru -->
       <g class="pin-card-1">
-        <line x1="172" y1="176" x2="172" y2="118" stroke="#0B63F6" stroke-width="1.5" stroke-dasharray="3 3" />
-        <rect x="104" y="84" width="138" height="36" rx="18" fill="#FFFFFF" stroke="#CFE0F8" stroke-width="1.4" filter="url(#softShadow)" />
-        <circle cx="123" cy="102" r="5" fill="#0B63F6" />
-        <text x="135" y="106" font-size="12.5" font-weight="700" fill="#071A3C">Kota Pekanbaru</text>
+        <line x1="175" y1="184" x2="175" y2="122" stroke="#0B63F6" stroke-width="1.5" stroke-dasharray="3 3" />
+        <rect x="104" y="88" width="142" height="36" rx="18" fill="#FFFFFF" stroke="#CFE0F8" stroke-width="1.4" filter="url(#softShadow)" />
+        <circle cx="123" cy="106" r="5" fill="#0B63F6" />
+        <text x="135" y="110" font-size="12.5" font-weight="700" fill="#071A3C">Kota Pekanbaru</text>
       </g>
 
-      <!-- Floating Glass Pin 2: Active Communities -->
+      <!-- Floating Glass Pin 2: Active Ecosystem -->
       <g class="pin-card-2">
-        <rect x="286" y="72" width="186" height="54" rx="14" fill="#FFFFFF" stroke="#DCE6F5" stroke-width="1.3" filter="url(#softShadow)" />
-        <text x="302" y="94" font-size="11" font-weight="600" fill="#64748B">Ekosistem Aktif</text>
-        <text x="302" y="114" font-size="14" font-weight="800" fill="#0B63F6">8 Bidang · 11 Kecamatan</text>
+        <rect x="292" y="72" width="202" height="58" rx="15" fill="#FFFFFF" stroke="#DCE6F5" stroke-width="1.3" filter="url(#softShadow)" />
+        <text x="308" y="94" font-size="11" font-weight="600" fill="#64748B">Cakupan Kota Pekanbaru</text>
+        <text x="308" y="115" font-size="14" font-weight="800" fill="#0B63F6">8 Bidang · 11 Kecamatan</text>
       </g>
 
       <!-- Bottom HUD Bar -->
-      <rect x="22" y="266" width="454" height="32" rx="10" fill="#FFFFFF" fill-opacity="0.88" stroke="#DCE6F5" />
-      <text x="38" y="286" font-size="11.5" font-weight="700" fill="#071A3C">
+      <rect x="20" y="284" width="476" height="34" rx="11" fill="#FFFFFF" fill-opacity="0.9" stroke="#DCE6F5" />
+      <text x="36" y="305" font-size="11.5" font-weight="700" fill="#071A3C">
         Indonesia  →  Sumatra  →  Provinsi Riau  →  Kota 3D Pekanbaru
       </text>
-      <text x="460" y="286" text-anchor="end" font-size="11" font-weight="700" fill="#0B63F6">
+      <text x="480" y="305" text-anchor="end" font-size="11" font-weight="700" fill="#0B63F6">
         60 FPS WebGL
       </text>
     </g>
