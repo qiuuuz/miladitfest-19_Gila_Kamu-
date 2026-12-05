@@ -1,0 +1,12 @@
+{
+  "name": "blocorex-root",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "pnpm --dir repo run dev",
+    "build": "pnpm --dir repo run build",
+    "start": "pnpm --dir repo run start",
+    "lint": "pnpm --dir repo run lint",
+    "typecheck": "pnpm --dir repo run typecheck"
+  }
+}
