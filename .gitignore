@@ -1,0 +1,16 @@
+# Dependency & build
+node_modules/
+vendor/
+.next/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# File sementara & catatan lokal
+~$*.docx
+*.docx
+SPEC.md
+.DS_Store
+Thumbs.db
