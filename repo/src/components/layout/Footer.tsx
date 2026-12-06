@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BlocorexLogo } from "./BlocorexLogo";
+import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 
 export const Footer: React.FC = () => {
   const pathname = usePathname();
@@ -49,6 +50,9 @@ export const Footer: React.FC = () => {
                 <Link href="/dashboard" className="hover:text-[var(--brand-600)]">
                   Untuk pengurus
                 </Link>
+              </li>
+              <li>
+                <InstallAppButton variant="compact" />
               </li>
             </ul>
           </div>

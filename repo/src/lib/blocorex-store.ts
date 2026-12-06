@@ -12,6 +12,7 @@ import type {
   EventRegistrationStatus,
   JoinRequest,
   JoinRequestStatus,
+  PaymentMethod,
   RealtimeActivity,
   ReportStatus,
   UserProfile,
@@ -99,7 +100,20 @@ interface BlocorexAppState {
   hydrateTabUser: () => void;
 
   loginWithEmail: (email: string, name?: string, role?: UserRole) => UserProfile;
+  loginWithGoogle: (input: {
+    email: string;
+    name?: string;
+    avatarUrl?: string;
+    requestedRole?: UserRole;
+  }) => UserProfile;
   loginPlatformStaff: (email: string, password: string) => UserProfile | null;
+  updateCurrentUserProfile: (patch: {
+    name?: string;
+    phone?: string;
+    district?: string;
+    avatarUrl?: string;
+  }) => UserProfile | null;
+  upgradeToCommunityAdmin: () => UserProfile | null;
   switchDemoRole: (role: UserRole) => void;
   logout: () => void;
 
@@ -109,13 +123,15 @@ interface BlocorexAppState {
     contact: string;
     notes?: string;
     consentAccepted: boolean;
+    paymentMethod?: PaymentMethod;
+    invoiceCode?: string;
   }) => EventRegistration | null;
 
   updateEventRegistrationStatus: (
     registrationId: string,
     status: EventRegistrationStatus,
     organizerNote?: string
-  ) => void;
+  ) => boolean;
 
   submitJoinRequest: (input: {
     communityId: string;
@@ -135,7 +151,7 @@ interface BlocorexAppState {
     reporterContact: string;
     reason: string;
     details: string;
-  }) => ContentReport;
+  }) => ContentReport | null;
 
   saveCommunity: (
     data: Partial<Community> & {
@@ -157,7 +173,7 @@ interface BlocorexAppState {
       district: string;
     }
   ) => CommunityEvent;
-  deleteEvent: (eventId: string) => void;
+  deleteEvent: (eventId: string) => boolean;
   updateJoinRequestStatus: (
     requestId: string,
     status: JoinRequestStatus,
@@ -248,6 +264,65 @@ export const useBlocorexStore = create<BlocorexAppState>()(
             email.split("@")[0] ||
             "Pengguna BlocoreX",
           email: lower,
+          authProvider: "email",
+          role: safeRole,
+          district: managedComm?.district || "Pekanbaru Kota",
+          createdAt: new Date().toISOString(),
+        };
+        writeTabUser(created);
+        set((s) => ({
+          currentUser: created,
+          registeredUsers: [...s.registeredUsers, created],
+        }));
+        return created;
+      },
+
+      loginWithGoogle: ({ email, name, avatarUrl, requestedRole = "member" }) => {
+        const lower = email.toLowerCase().trim();
+        const existingPublic = [...get().registeredUsers, ...SEED_USERS].find(
+          (u) =>
+            u.email.toLowerCase() === lower &&
+            u.role !== "admin" &&
+            u.role !== "moderator" &&
+            u.role !== "developer"
+        );
+        if (existingPublic) {
+          const updatedUser: UserProfile = {
+            ...existingPublic,
+            name: name?.trim() || existingPublic.name,
+            avatarUrl: avatarUrl || existingPublic.avatarUrl,
+            authProvider: "google",
+          };
+          writeTabUser(updatedUser);
+          set((s) => ({
+            currentUser: updatedUser,
+            registeredUsers: s.registeredUsers.some((u) => u.email.toLowerCase() === lower)
+              ? s.registeredUsers.map((u) =>
+                  u.email.toLowerCase() === lower ? updatedUser : u
+                )
+              : [...s.registeredUsers, updatedUser],
+          }));
+          return updatedUser;
+        }
+
+        const managedComm = get().communities.find(
+          (c) => c.contactEmail.toLowerCase() === lower
+        );
+        const safeRole: UserRole =
+          managedComm || requestedRole === "community_admin" || requestedRole === "organizer"
+            ? "community_admin"
+            : "member";
+
+        const created: UserProfile = {
+          id: managedComm ? managedComm.organizerId : `u-google-${Date.now()}`,
+          name:
+            name?.trim() ||
+            managedComm?.organizerName ||
+            lower.split("@")[0].replace(/[._-]+/g, " ") ||
+            "Pengguna Google",
+          email: lower,
+          avatarUrl,
+          authProvider: "google",
           role: safeRole,
           district: managedComm?.district || "Pekanbaru Kota",
           createdAt: new Date().toISOString(),
@@ -272,6 +347,53 @@ export const useBlocorexStore = create<BlocorexAppState>()(
         writeTabUser(staff);
         set({ currentUser: staff });
         return staff;
+      },
+
+      updateCurrentUserProfile: (patch) => {
+        const current = get().currentUser;
+        if (!current) return null;
+        const updated: UserProfile = {
+          ...current,
+          name: patch.name?.trim() ? patch.name.trim() : current.name,
+          phone: patch.phone !== undefined ? patch.phone.trim() || undefined : current.phone,
+          district:
+            patch.district !== undefined ? patch.district.trim() || undefined : current.district,
+          avatarUrl: patch.avatarUrl !== undefined ? patch.avatarUrl || undefined : current.avatarUrl,
+        };
+        writeTabUser(updated);
+        const lower = updated.email.toLowerCase();
+        set((s) => ({
+          currentUser: updated,
+          registeredUsers: s.registeredUsers.some((u) => u.email.toLowerCase() === lower)
+            ? s.registeredUsers.map((u) => (u.email.toLowerCase() === lower ? updated : u))
+            : [...s.registeredUsers, updated],
+        }));
+        return updated;
+      },
+
+      upgradeToCommunityAdmin: () => {
+        const current = get().currentUser;
+        if (!current) return null;
+        if (
+          current.role === "admin" ||
+          current.role === "moderator" ||
+          current.role === "developer"
+        ) {
+          return current;
+        }
+        const updated: UserProfile = {
+          ...current,
+          role: "community_admin",
+        };
+        writeTabUser(updated);
+        const lower = updated.email.toLowerCase();
+        set((s) => ({
+          currentUser: updated,
+          registeredUsers: s.registeredUsers.some((u) => u.email.toLowerCase() === lower)
+            ? s.registeredUsers.map((u) => (u.email.toLowerCase() === lower ? updated : u))
+            : [...s.registeredUsers, updated],
+        }));
+        return updated;
       },
 
       switchDemoRole: (role) => {
@@ -316,11 +438,24 @@ export const useBlocorexStore = create<BlocorexAppState>()(
 
       submitEventRegistration: (input) => {
         const state = get();
+        const user = state.currentUser;
+        if (!user) return null;
         const ev = state.events.find((e) => e.id === input.eventId);
-        if (!ev || ev.status === "ended") return null;
+        if (!ev || ev.status === "ended" || ev.registeredCount >= ev.capacity) return null;
+
+        // 1 akun peserta hanya dapat mendaftarkan dirinya sendiri 1x per event
+        const alreadyRegistered = state.eventRegistrations.some(
+          (r) =>
+            r.eventId === ev.id &&
+            r.status !== "cancelled" &&
+            (r.userId === user.id ||
+              r.contact.toLowerCase().includes(user.email.toLowerCase()))
+        );
+        if (alreadyRegistered) return null;
 
         const now = new Date().toISOString();
-        const user = state.currentUser;
+        const ticketPrice = ev.price && ev.price > 0 ? ev.price : 0;
+        const isPaid = ticketPrice > 0;
         const created: EventRegistration = {
           id: `er-${Date.now()}`,
           eventId: ev.id,
@@ -329,19 +464,31 @@ export const useBlocorexStore = create<BlocorexAppState>()(
           communityId: ev.communityId,
           communitySlug: ev.communitySlug,
           communityName: ev.communityName,
-          userId: user?.id,
-          participantName: input.participantName.trim(),
+          userId: user.id,
+          participantName: user.name.trim(),
           contact: input.contact.trim(),
           notes: input.notes?.trim() || undefined,
           consentAccepted: input.consentAccepted,
-          status: "pending",
+          // Event gratis auto-ACC (siapa cepat dia dapat), event berbayar otomatis terkonfirmasi setelah lunas
+          status: "confirmed",
+          paymentStatus: isPaid ? "paid" : "free",
+          paymentMethod: isPaid ? input.paymentMethod || "qris" : "free",
+          paidAmount: ticketPrice,
+          invoiceCode: isPaid
+            ? input.invoiceCode || `BLX-${Date.now().toString().slice(-8)}`
+            : undefined,
+          organizerNote: isPaid
+            ? "Pembayaran terverifikasi otomatis · Tiket aktif."
+            : "Terkonfirmasi otomatis (siapa cepat dia dapat).",
           createdAt: now,
           updatedAt: now,
         };
 
         const activity = makeActivity(
           "event_registered",
-          `${created.participantName} mendaftar event "${ev.title}" (${ev.communityName})`,
+          isPaid
+            ? `${created.participantName} melunasi tiket & terdaftar di "${ev.title}" (${ev.communityName})`
+            : `${created.participantName} otomatis terkonfirmasi di event gratis "${ev.title}" (${ev.communityName})`,
           user
         );
 
@@ -362,10 +509,15 @@ export const useBlocorexStore = create<BlocorexAppState>()(
       updateEventRegistrationStatus: (registrationId, status, organizerNote) => {
         const state = get();
         const target = state.eventRegistrations.find((r) => r.id === registrationId);
-        if (!target) return;
+        if (!target) return false;
 
         const targetComm = state.communities.find((c) => c.id === target.communityId);
-        if (targetComm && targetComm.status !== "approved") return;
+        if (targetComm && targetComm.status !== "approved") return false;
+
+        // Proteksi: tiket yang sudah dibayar lunas tidak boleh dibatalkan atau ditunda sepihak oleh pengurus
+        if (target.paymentStatus === "paid" && status !== "confirmed") {
+          return false;
+        }
 
         const now = new Date().toISOString();
         const wasCancelled = target.status === "cancelled";
@@ -408,6 +560,7 @@ export const useBlocorexStore = create<BlocorexAppState>()(
           lastSyncedAt: now,
         }));
         emitRealtimeBroadcast(activity);
+        return true;
       },
 
       submitJoinRequest: (input) => {
@@ -442,6 +595,8 @@ export const useBlocorexStore = create<BlocorexAppState>()(
       },
 
       submitReport: (input) => {
+        const user = get().currentUser;
+        if (!user) return null;
         const now = new Date().toISOString();
         const created: ContentReport = {
           id: `rep-${Date.now()}`,
@@ -458,7 +613,7 @@ export const useBlocorexStore = create<BlocorexAppState>()(
         const activity = makeActivity(
           "report_submitted",
           `Laporan informasi masuk untuk ${created.targetName}`,
-          get().currentUser
+          user
         );
         set((s) => ({
           reports: [created, ...s.reports],
@@ -524,8 +679,8 @@ export const useBlocorexStore = create<BlocorexAppState>()(
           tags: data.tags && data.tags.length > 0 ? data.tags : [cat.name, "Pekanbaru"],
           district: data.district,
           address: data.address || `${data.district}, Kota Pekanbaru`,
-          lat: 0.51,
-          lng: 101.45,
+          lat: typeof data.lat === "number" ? data.lat : 0.51,
+          lng: typeof data.lng === "number" ? data.lng : 101.45,
           foundedDate: data.foundedDate || now.slice(0, 10),
           foundedYear: Number((data.foundedDate || "2026").slice(0, 4)) || 2026,
           memberCount: data.memberCount ?? 25,
@@ -541,6 +696,7 @@ export const useBlocorexStore = create<BlocorexAppState>()(
           organizerId: state.currentUser?.id || `u-${Date.now()}`,
           organizerName: state.currentUser?.name || "Admin Komunitas",
           scheduleSummary: data.scheduleSummary || "Akhir pekan · Kegiatan rutin",
+          verificationDocs: data.verificationDocs,
           createdAt: now,
         };
         const activity = makeActivity(
@@ -568,9 +724,19 @@ export const useBlocorexStore = create<BlocorexAppState>()(
         const existing = data.id ? state.events.find((e) => e.id === data.id) : undefined;
 
         if (existing) {
+          const hasPaidBuyer =
+            Boolean(existing.price && existing.price > 0) &&
+            (existing.registeredCount > 0 ||
+              state.eventRegistrations.some(
+                (r) =>
+                  r.eventId === existing.id &&
+                  r.paymentStatus === "paid" &&
+                  r.status !== "cancelled"
+              ));
           const updated: CommunityEvent = {
             ...existing,
             ...data,
+            price: hasPaidBuyer ? existing.price : data.price ?? existing.price,
             communityId: comm.id,
             communitySlug: comm.slug,
             communityName: comm.name,
@@ -602,9 +768,14 @@ export const useBlocorexStore = create<BlocorexAppState>()(
           timeRange: data.timeRange,
           district: data.district || comm.district,
           venue: data.venue,
+          lat: typeof data.lat === "number" ? data.lat : comm.lat,
+          lng: typeof data.lng === "number" ? data.lng : comm.lng,
           mode: data.mode || "Luring",
+          onlinePlatform: data.onlinePlatform?.trim() || undefined,
+          onlineUrl: data.onlineUrl?.trim() || undefined,
           capacity: data.capacity || 100,
           registeredCount: data.registeredCount ?? 0,
+          price: typeof data.price === "number" && data.price > 0 ? Math.round(data.price) : 0,
           status: data.status || "available",
           coverUrl:
             data.coverUrl ||
@@ -630,10 +801,23 @@ export const useBlocorexStore = create<BlocorexAppState>()(
       deleteEvent: (eventId) => {
         const state = get();
         const target = state.events.find((e) => e.id === eventId);
+        if (!target) return false;
+
+        // Proteksi: event berbayar yang sudah memiliki peserta bayar tidak dapat dihapus/dibatalkan sepihak
+        const hasPaidBuyer =
+          Boolean(target.price && target.price > 0) &&
+          (target.registeredCount > 0 ||
+            state.eventRegistrations.some(
+              (r) => r.eventId === eventId && r.paymentStatus === "paid" && r.status !== "cancelled"
+            ));
+        if (hasPaidBuyer) {
+          return false;
+        }
+
         const now = new Date().toISOString();
         const activity = makeActivity(
           "event_deleted",
-          `Kegiatan "${target?.title || eventId}" dihapus`,
+          `Kegiatan "${target.title || eventId}" dihapus`,
           state.currentUser
         );
         set({
@@ -642,6 +826,7 @@ export const useBlocorexStore = create<BlocorexAppState>()(
           lastSyncedAt: now,
         });
         emitRealtimeBroadcast(activity);
+        return true;
       },
 
       updateJoinRequestStatus: (requestId, status, organizerNote) => {
@@ -760,6 +945,20 @@ export const useBlocorexStore = create<BlocorexAppState>()(
     {
       name: "blocorex-mvp-store-v2",
       storage: createJSONStorage(() => localStorage),
+      merge: (persistedState, currentState) => {
+        const persisted = (persistedState as Partial<BlocorexAppState>) || {};
+        const seedPriceMap = new Map(SEED_EVENTS.map((e) => [e.id, e.price ?? 0]));
+        const mergedEvents = (persisted.events ?? currentState.events).map((ev) =>
+          ev.price === undefined && seedPriceMap.has(ev.id)
+            ? { ...ev, price: seedPriceMap.get(ev.id) }
+            : ev
+        );
+        return {
+          ...currentState,
+          ...persisted,
+          events: mergedEvents,
+        };
+      },
       partialize: (state) => ({
         registeredUsers: state.registeredUsers,
         categories: state.categories,

@@ -161,14 +161,14 @@ function KomunitasDirectoryContent() {
               />
             </div>
 
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap lg:flex-nowrap items-center gap-2.5">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap lg:flex-nowrap items-center gap-2.5 min-w-0">
               {/* Dropdown Kategori */}
-              <div className="relative min-w-[148px]">
+              <div className="relative min-w-0 sm:min-w-[148px]">
                 <select
                   aria-label="Filter Kategori Komunitas"
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="w-full h-11 pl-4 pr-9 rounded-xl bg-white border border-[var(--line-200)] hover:border-[var(--brand-400)] text-sm font-semibold text-[var(--brand-950)] appearance-none focus:border-[var(--brand-600)] focus:outline-none cursor-pointer transition-colors"
+                  className="w-full h-11 pl-3 pr-8 sm:pl-4 sm:pr-9 rounded-xl bg-white border border-[var(--line-200)] hover:border-[var(--brand-400)] text-xs sm:text-sm font-semibold text-[var(--brand-950)] appearance-none focus:border-[var(--brand-600)] focus:outline-none cursor-pointer transition-colors truncate"
                 >
                   <option value="all">Kategori</option>
                   {categories.map((cat) => (
@@ -177,16 +177,16 @@ function KomunitasDirectoryContent() {
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="w-4 h-4 text-[var(--ink-500)] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-4 h-4 text-[var(--ink-500)] absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
               {/* Dropdown Kecamatan */}
-              <div className="relative min-w-[156px]">
+              <div className="relative min-w-0 sm:min-w-[156px]">
                 <select
                   aria-label="Filter Kecamatan di Pekanbaru"
                   value={selectedDistrict}
                   onChange={(e) => setSelectedDistrict(e.target.value)}
-                  className="w-full h-11 pl-4 pr-9 rounded-xl bg-white border border-[var(--line-200)] hover:border-[var(--brand-400)] text-sm font-semibold text-[var(--brand-950)] appearance-none focus:border-[var(--brand-600)] focus:outline-none cursor-pointer transition-colors"
+                  className="w-full h-11 pl-3 pr-8 sm:pl-4 sm:pr-9 rounded-xl bg-white border border-[var(--line-200)] hover:border-[var(--brand-400)] text-xs sm:text-sm font-semibold text-[var(--brand-950)] appearance-none focus:border-[var(--brand-600)] focus:outline-none cursor-pointer transition-colors truncate"
                 >
                   <option value="all">Kecamatan</option>
                   {PEKANBARU_DISTRICTS.map((d) => (
@@ -195,7 +195,7 @@ function KomunitasDirectoryContent() {
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="w-4 h-4 text-[var(--ink-500)] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-4 h-4 text-[var(--ink-500)] absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
               {/* Tombol Lihat Peta / Tutup Peta */}

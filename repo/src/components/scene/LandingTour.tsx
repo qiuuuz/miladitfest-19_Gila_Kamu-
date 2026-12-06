@@ -20,6 +20,7 @@ import SplitText from "@/components/reactbits/SplitText";
 import CountUp from "@/components/reactbits/CountUp";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
+import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 import { useScrollStore } from "@/lib/scroll-store";
 import { useBlocorexStore } from "@/lib/blocorex-store";
 import { TOUR_HUD_STOPS } from "./tour-keyframes";
@@ -594,6 +595,8 @@ export const LandingTour: React.FC = () => {
                 <span>Kelola komunitas</span>
               </Link>
             </div>
+
+            <InstallAppButton variant="banner" />
           </div>
         </section>
       </div>

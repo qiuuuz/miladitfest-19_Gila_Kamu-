@@ -73,8 +73,19 @@ export const Navbar: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setMenuOpen((v) => !v)}
-                    className="inline-flex items-center gap-2 pl-3 pr-2.5 py-2 rounded-full border border-[var(--line-200)] hover:border-[var(--brand-400)] text-sm font-medium text-[var(--brand-950)] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 pl-2 pr-2.5 py-1.5 rounded-full border border-[var(--line-200)] hover:border-[var(--brand-400)] text-sm font-medium text-[var(--brand-950)] transition-colors cursor-pointer"
                   >
+                    {user.avatarUrl ? (
+                      <img
+                        src={user.avatarUrl}
+                        alt={user.name}
+                        className="w-6 h-6 rounded-full object-cover border border-[var(--line-200)]"
+                      />
+                    ) : (
+                      <span className="w-6 h-6 rounded-full bg-[var(--brand-600)] text-white text-[11px] font-bold flex items-center justify-center uppercase">
+                        {user.name.slice(0, 1)}
+                      </span>
+                    )}
                     <span className="max-w-[120px] truncate">{user.name.split(" ")[0]}</span>
                     <ChevronDown className="w-4 h-4 text-[var(--ink-500)]" />
                   </button>
@@ -92,6 +103,13 @@ export const Navbar: React.FC = () => {
                             {getRoleLabel(user.role)}
                           </div>
                         </div>
+                        <Link
+                          href="/profil"
+                          onClick={() => setMenuOpen(false)}
+                          className="block px-4 py-2 text-sm text-[var(--ink-900)] hover:bg-[var(--bg-muted)]"
+                        >
+                          Profil &amp; Aktivitas
+                        </Link>
                         {isOrganizer && (
                           <Link
                             href="/dashboard"
@@ -140,10 +158,17 @@ export const Navbar: React.FC = () => {
           <BlocorexLogo />
         </Link>
         <Link
-          href={user ? (isStaff ? "/admin" : isOrganizer ? "/dashboard" : "/masuk") : "/masuk"}
-          className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--brand-600)] text-white"
+          href={user ? "/profil" : "/masuk"}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--brand-600)] text-white"
         >
-          {user ? user.name.split(" ")[0] : "Masuk"}
+          {user?.avatarUrl && (
+            <img
+              src={user.avatarUrl}
+              alt={user.name}
+              className="w-4 h-4 rounded-full object-cover"
+            />
+          )}
+          <span>{user ? user.name.split(" ")[0] : "Masuk"}</span>
         </Link>
       </header>
 
@@ -162,10 +187,13 @@ export const Navbar: React.FC = () => {
           { href: "/event", label: "Event", icon: Calendar, active: pathname.startsWith("/event") },
           { href: "/faq", label: "FAQ", icon: HelpCircle, active: pathname.startsWith("/faq") },
           {
-            href: isStaff ? "/admin" : isOrganizer ? "/dashboard" : "/masuk",
-            label: "Akun",
+            href: user ? "/profil" : "/masuk",
+            label: user ? "Profil" : "Akun",
             icon: User,
-            active: pathname.startsWith("/masuk") || pathname.startsWith("/dashboard"),
+            active:
+              pathname.startsWith("/profil") ||
+              pathname.startsWith("/masuk") ||
+              pathname.startsWith("/dashboard"),
           },
         ].map((tab) => {
           const Icon = tab.icon;

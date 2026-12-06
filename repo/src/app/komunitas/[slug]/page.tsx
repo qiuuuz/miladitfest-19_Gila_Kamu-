@@ -1,13 +1,15 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import {
   ArrowRight,
   Calendar,
   ChevronRight,
   Clock,
+  ExternalLink,
   Eye,
   Flag,
   Globe,
@@ -20,6 +22,7 @@ import {
   Share2,
   Target,
   Users,
+  Video,
 } from "lucide-react";
 import { useBlocorexStore } from "@/lib/blocorex-store";
 import { isPlatformStaffRole } from "@/domain/types";
@@ -31,8 +34,19 @@ import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
 import { cn, formatCompactNumber, formatDateId, formatDayMonthParts } from "@/lib/utils";
 
+const LocationMapPicker = dynamic(
+  () => import("@/components/map/LocationMapPicker").then((m) => m.LocationMapPicker),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-44 w-full rounded-2xl bg-[var(--bg-muted)] border border-[var(--line-200)] animate-pulse" />
+    ),
+  }
+);
+
 export default function CommunityProfilePage() {
   const params = useParams<{ slug: string }>();
+  const router = useRouter();
   const slug = params?.slug || "";
   const { toast } = useToast();
 
@@ -59,6 +73,17 @@ export default function CommunityProfilePage() {
     () => events.filter((e) => e.communityId === community?.id || e.communitySlug === slug),
     [events, community?.id, slug]
   );
+
+  // Event terkini yang sedang aktif (prioritas: status "available" lalu "upcoming"; jika tidak ada -> null)
+  const currentActiveEvent = useMemo(() => {
+    const ongoing = communityEvents
+      .filter((e) => e.status === "available" || e.status === "upcoming")
+      .sort((a, b) => {
+        if (a.status !== b.status) return a.status === "available" ? -1 : 1;
+        return a.date.localeCompare(b.date);
+      });
+    return ongoing[0] || null;
+  }, [communityEvents]);
 
   const canPreviewUnapproved = Boolean(
     community &&
@@ -103,13 +128,29 @@ export default function CommunityProfilePage() {
     }
   };
 
+  const handleOpenReport = () => {
+    if (!currentUser) {
+      toast("Silakan masuk terlebih dahulu untuk melaporkan kendala informasi", "error");
+      router.push("/masuk");
+      return;
+    }
+    setReporterName((prev) => prev || currentUser.name);
+    setReporterContact((prev) => prev || currentUser.phone || currentUser.email);
+    setReportOpen(true);
+  };
+
   const handleReportSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!currentUser) {
+      toast("Silakan masuk terlebih dahulu untuk mengirim laporan", "error");
+      router.push("/masuk");
+      return;
+    }
     if (!reporterName.trim() || !reporterContact.trim()) {
       toast("Mohon isi nama dan kontak pelapor", "error");
       return;
     }
-    submitReport({
+    const created = submitReport({
       targetType: "community",
       targetId: community.id,
       targetName: community.name,
@@ -118,6 +159,10 @@ export default function CommunityProfilePage() {
       reason: reportReason,
       details: reportDetails.trim(),
     });
+    if (!created) {
+      toast("Silakan masuk terlebih dahulu untuk mengirim laporan", "error");
+      return;
+    }
     setReportOpen(false);
     setReporterName("");
     setReporterContact("");
@@ -248,7 +293,7 @@ export default function CommunityProfilePage() {
 
               <button
                 type="button"
-                onClick={() => setReportOpen(true)}
+                onClick={handleOpenReport}
                 className="mt-1 inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[var(--ink-400)] hover:text-[var(--rose-600)] transition-colors cursor-pointer"
               >
                 <Flag className="w-3.5 h-3.5" />
@@ -542,34 +587,93 @@ export default function CommunityProfilePage() {
               </div>
             </div>
 
-            <div className="card-surface rounded-3xl p-6">
-              <h3 className="font-display font-bold text-base text-[var(--brand-950)] mb-3">
-                Lokasi Aktivitas
-              </h3>
-              <div className="relative h-36 rounded-2xl overflow-hidden bg-gradient-to-br from-[#DCEBFF] via-[#EFF6FF] to-[#D1FAE5] border border-[var(--line-200)] flex items-center justify-center p-4">
-                <svg
-                  className="absolute inset-0 w-full h-full opacity-45"
-                  viewBox="0 0 300 140"
-                  fill="none"
-                >
-                  <path d="M0 70 Q150 55 300 80" stroke="#93C5FD" strokeWidth="10" />
-                  <path d="M60 0 L110 140" stroke="#FFFFFF" strokeWidth="6" />
-                  <path d="M210 0 L175 140" stroke="#FFFFFF" strokeWidth="6" />
-                  <path d="M0 30 L300 110" stroke="#FFFFFF" strokeWidth="4" />
-                </svg>
-                <div className="relative z-10 flex flex-col items-center text-center">
-                  <div className="w-9 h-9 rounded-full bg-[var(--brand-600)] text-white flex items-center justify-center shadow-lg">
-                    <MapPin className="w-4 h-4" />
+            {currentActiveEvent && (
+              <div className="card-surface rounded-3xl p-6 space-y-3.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="font-display font-bold text-base text-[var(--brand-950)]">
+                      Lokasi Event Terkini
+                    </h3>
+                    <Link
+                      href={`/event/${currentActiveEvent.id}`}
+                      className="text-xs font-semibold text-[var(--brand-600)] hover:underline line-clamp-1 mt-0.5 block"
+                    >
+                      {currentActiveEvent.title}
+                    </Link>
                   </div>
-                  <span className="mt-1.5 px-2.5 py-0.5 rounded-full bg-white/95 text-[11px] font-bold text-[var(--brand-950)] shadow-xs">
-                    Kec. {community.district}
-                  </span>
+                  <Chip
+                    variant={currentActiveEvent.status === "available" ? "emerald" : "cyan"}
+                    size="sm"
+                  >
+                    {currentActiveEvent.status === "available" ? "Berlangsung" : "Segera Hadir"}
+                  </Chip>
                 </div>
+
+                {(currentActiveEvent.mode === "Daring" || currentActiveEvent.mode === "Hibrida") && (
+                  <div className="p-3 rounded-2xl bg-[var(--brand-50)]/70 border border-[var(--brand-200)] flex items-start gap-2.5 text-xs">
+                    <Video className="w-4 h-4 text-[var(--brand-600)] shrink-0 mt-0.5" />
+                    <div>
+                      <div className="font-bold text-[var(--brand-950)]">
+                        {currentActiveEvent.onlinePlatform || "Zoom / Google Meet"}
+                      </div>
+                      <div className="text-[var(--ink-500)] mt-0.5">
+                        Pelaksanaan {currentActiveEvent.mode} · {formatDateId(currentActiveEvent.date)}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {(currentActiveEvent.mode === "Luring" || currentActiveEvent.mode === "Hibrida") && (
+                  <>
+                    <LocationMapPicker
+                      lat={
+                        typeof currentActiveEvent.lat === "number"
+                          ? currentActiveEvent.lat
+                          : community.lat
+                      }
+                      lng={
+                        typeof currentActiveEvent.lng === "number"
+                          ? currentActiveEvent.lng
+                          : community.lng
+                      }
+                      interactive={false}
+                      label={currentActiveEvent.venue}
+                      heightClass="h-44"
+                    />
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-xs text-[var(--ink-500)] leading-relaxed">
+                        {currentActiveEvent.venue} · Kec. {currentActiveEvent.district}
+                      </p>
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${
+                          typeof currentActiveEvent.lat === "number"
+                            ? currentActiveEvent.lat
+                            : community.lat
+                        },${
+                          typeof currentActiveEvent.lng === "number"
+                            ? currentActiveEvent.lng
+                            : community.lng
+                        }`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--brand-600)] hover:underline shrink-0"
+                      >
+                        <span>Maps</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
+                  </>
+                )}
+
+                <Link
+                  href={`/event/${currentActiveEvent.id}`}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[var(--brand-600)] hover:underline pt-1"
+                >
+                  <span>Lihat detail &amp; daftar event</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
-              <p className="text-xs text-[var(--ink-500)] mt-3 leading-relaxed">
-                {community.address}
-              </p>
-            </div>
+            )}
           </aside>
         </div>
       </div>

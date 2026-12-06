@@ -7,6 +7,7 @@ import {
   Ban,
   CheckCircle2,
   ExternalLink,
+  FileText,
   Flag,
   FolderKanban,
   MessageSquareWarning,
@@ -170,12 +171,12 @@ export default function AdminDashboardPage() {
         </section>
 
         {/* Role-aware Tabs */}
-        <div className="card-surface rounded-2xl p-1.5 flex items-center gap-1 overflow-x-auto w-fit">
+        <div className="card-surface rounded-2xl p-1.5 flex items-center gap-1 overflow-x-auto w-fit max-w-full">
           <button
             type="button"
             onClick={() => setActiveTab("moderation")}
             className={cn(
-              "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer",
+              "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer shrink-0 whitespace-nowrap",
               activeTab === "moderation"
                 ? "bg-[var(--brand-600)] text-white"
                 : "text-[var(--ink-700)] hover:bg-[var(--bg-muted)]"
@@ -189,7 +190,7 @@ export default function AdminDashboardPage() {
             type="button"
             onClick={() => setActiveTab("reports")}
             className={cn(
-              "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer",
+              "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer shrink-0 whitespace-nowrap",
               activeTab === "reports"
                 ? "bg-[var(--brand-600)] text-white"
                 : "text-[var(--ink-700)] hover:bg-[var(--bg-muted)]"
@@ -204,7 +205,7 @@ export default function AdminDashboardPage() {
               type="button"
               onClick={() => setActiveTab("categories")}
               className={cn(
-                "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer",
+                "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer shrink-0 whitespace-nowrap",
                 activeTab === "categories"
                   ? "bg-[var(--brand-600)] text-white"
                   : "text-[var(--ink-700)] hover:bg-[var(--bg-muted)]"
@@ -220,7 +221,7 @@ export default function AdminDashboardPage() {
               type="button"
               onClick={() => setActiveTab("system")}
               className={cn(
-                "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer",
+                "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer shrink-0 whitespace-nowrap",
                 activeTab === "system"
                   ? "bg-[var(--brand-600)] text-white"
                   : "text-[var(--ink-700)] hover:bg-[var(--bg-muted)]"
@@ -305,6 +306,77 @@ export default function AdminDashboardPage() {
                       <p className="text-xs sm:text-sm text-[var(--ink-700)] pt-1">
                         {comm.description}
                       </p>
+
+                      {/* Kelengkapan Dokumen Wajib: Pitch Deck, MoU, Proposal */}
+                      {(() => {
+                        const docs = comm.verificationDocs;
+                        const items = [
+                          { label: "Pitch Deck", doc: docs?.pitchDeck },
+                          { label: "MoU", doc: docs?.mou },
+                          { label: "Proposal", doc: docs?.proposal },
+                        ];
+                        const readyCount = items.filter((it) => Boolean(it.doc)).length;
+                        return (
+                          <div className="pt-2.5 space-y-1.5">
+                            <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                              <span className="inline-flex items-center gap-1 font-bold text-[var(--brand-950)]">
+                                <FileText className="w-3.5 h-3.5 text-[var(--brand-600)]" />
+                                Dokumen Wajib:
+                              </span>
+                              <span
+                                className={cn(
+                                  "px-2 py-0.5 rounded-full font-semibold",
+                                  readyCount === 3
+                                    ? "bg-[var(--emerald-50)] text-[var(--emerald-600)]"
+                                    : "bg-[var(--amber-50)] text-[var(--amber-600)]"
+                                )}
+                              >
+                                {readyCount === 3 ? "Lengkap (3/3)" : `Belum lengkap (${readyCount}/3)`}
+                              </span>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              {items.map((it) =>
+                                it.doc ? (
+                                  it.doc.url ? (
+                                    <a
+                                      key={it.label}
+                                      href={it.doc.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      download={it.doc.url.startsWith("data:") ? it.doc.fileName : undefined}
+                                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--brand-50)] border border-[var(--brand-200)] text-[11px] font-semibold text-[var(--brand-700)] hover:bg-[var(--brand-100)] transition-colors"
+                                    >
+                                      <FileText className="w-3 h-3 shrink-0" />
+                                      <span>
+                                        {it.label}: {it.doc.fileName}
+                                      </span>
+                                      <ExternalLink className="w-3 h-3 shrink-0" />
+                                    </a>
+                                  ) : (
+                                    <span
+                                      key={it.label}
+                                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--bg-canvas)] border border-[var(--line-200)] text-[11px] font-medium text-[var(--ink-700)]"
+                                    >
+                                      <FileText className="w-3 h-3 text-[var(--emerald-600)] shrink-0" />
+                                      <span>
+                                        {it.label}: {it.doc.fileName}
+                                        {it.doc.fileSizeKb ? ` (${it.doc.fileSizeKb} KB)` : ""}
+                                      </span>
+                                    </span>
+                                  )
+                                ) : (
+                                  <span
+                                    key={it.label}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--rose-50)] border border-[var(--rose-100)] text-[11px] font-semibold text-[var(--rose-600)]"
+                                  >
+                                    {it.label}: Belum dilampirkan
+                                  </span>
+                                )
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })()}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -356,7 +428,7 @@ export default function AdminDashboardPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <form
               onSubmit={handleAddCategory}
-              className="lg:col-span-4 card-surface rounded-3xl p-6 space-y-4"
+              className="lg:col-span-4 lg:sticky lg:top-20 card-surface rounded-3xl p-6 space-y-4"
             >
               <h2 className="font-display font-bold text-base text-[var(--brand-950)]">
                 Tambah kategori baru
@@ -494,7 +566,7 @@ export default function AdminDashboardPage() {
         {/* TAB SISTEM & LOG REALTIME (Khusus Developer Web & Admin Platform) */}
         {activeTab === "system" && canInspectSystem && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-5 card-surface rounded-3xl p-6 space-y-4">
+            <div className="lg:col-span-5 lg:sticky lg:top-20 card-surface rounded-3xl p-6 space-y-4">
               <h2 className="font-display font-bold text-base text-[var(--brand-950)]">
                 Status arsitektur &amp; sinkronisasi
               </h2>

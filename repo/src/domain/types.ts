@@ -57,6 +57,7 @@ export interface UserProfile {
   email: string;
   phone?: string;
   avatarUrl?: string;
+  authProvider?: "email" | "google";
   role: UserRole;
   district?: string;
   createdAt: string;
@@ -78,6 +79,19 @@ export interface CommunitySocials {
   youtube?: string;
   website?: string;
   whatsapp?: string;
+}
+
+export interface CommunityDocument {
+  fileName: string;
+  fileSizeKb?: number;
+  url?: string;
+  uploadedAt: string;
+}
+
+export interface CommunityVerificationDocs {
+  pitchDeck?: CommunityDocument;
+  mou?: CommunityDocument;
+  proposal?: CommunityDocument;
 }
 
 export interface Community {
@@ -111,8 +125,12 @@ export interface Community {
   organizerId: string;
   organizerName: string;
   scheduleSummary: string;
+  verificationDocs?: CommunityVerificationDocs;
   createdAt: string;
 }
+
+export type PaymentMethod = "free" | "qris" | "va_bca" | "va_bri" | "va_bsi";
+export type PaymentStatus = "free" | "paid";
 
 export interface CommunityEvent {
   id: string;
@@ -127,9 +145,14 @@ export interface CommunityEvent {
   timeRange: string;
   district: string;
   venue: string;
+  lat?: number;
+  lng?: number;
   mode: "Luring" | "Daring" | "Hibrida";
+  onlinePlatform?: string;
+  onlineUrl?: string;
   capacity: number;
   registeredCount: number;
+  price?: number;
   status: EventStatus;
   coverUrl: string;
   registrationInfo: string;
@@ -166,6 +189,10 @@ export interface EventRegistration {
   notes?: string;
   consentAccepted: boolean;
   status: EventRegistrationStatus;
+  paymentStatus?: PaymentStatus;
+  paymentMethod?: PaymentMethod;
+  paidAmount?: number;
+  invoiceCode?: string;
   organizerNote?: string;
   createdAt: string;
   updatedAt: string;

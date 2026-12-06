@@ -571,6 +571,23 @@ export const SEED_COMMUNITIES: Community[] = [
     organizerId: "u-org-10",
     organizerName: "Salsabila Rahma",
     scheduleSummary: "Minggu sore · Lapak Baca Terbuka",
+    verificationDocs: {
+      pitchDeck: {
+        fileName: "PitchDeck-Komunitas-Literasi-Panam.pdf",
+        fileSizeKb: 1850,
+        uploadedAt: "2026-04-28T09:30:00Z",
+      },
+      mou: {
+        fileName: "MoU-BlocoreX-Literasi-Panam.pdf",
+        fileSizeKb: 420,
+        uploadedAt: "2026-04-28T09:30:00Z",
+      },
+      proposal: {
+        fileName: "Proposal-Kegiatan-Literasi-2026.pdf",
+        fileSizeKb: 960,
+        uploadedAt: "2026-04-28T09:30:00Z",
+      },
+    },
     createdAt: "2026-04-28T09:30:00Z",
   },
   {
@@ -611,6 +628,18 @@ export const SEED_COMMUNITIES: Community[] = [
     organizerId: "u-org-11",
     organizerName: "Farhan Maulana",
     scheduleSummary: "Jumat malam · Screening & Diskusi Naskah",
+    verificationDocs: {
+      pitchDeck: {
+        fileName: "PitchDeck-Sinema-Indie-Pekanbaru.pdf",
+        fileSizeKb: 1420,
+        uploadedAt: "2026-04-25T14:15:00Z",
+      },
+      proposal: {
+        fileName: "Proposal-Program-Screening-2026.pdf",
+        fileSizeKb: 890,
+        uploadedAt: "2026-04-25T14:15:00Z",
+      },
+    },
     createdAt: "2026-04-25T14:15:00Z",
   },
 ];
@@ -633,6 +662,7 @@ export const SEED_EVENTS: CommunityEvent[] = [
     mode: "Luring",
     capacity: 250,
     registeredCount: 184,
+    price: 0,
     status: "available",
     coverUrl:
       "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1000&q=80",
@@ -657,10 +687,12 @@ export const SEED_EVENTS: CommunityEvent[] = [
     mode: "Luring",
     capacity: 100,
     registeredCount: 72,
+    price: 35000,
     status: "available",
     coverUrl:
       "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80",
-    registrationInfo: "Bawa laptop masing-masing. Materi dasar dan sertifikat partisipasi disediakan.",
+    registrationInfo:
+      "Tiket Rp 35.000 sudah termasuk modul praktik, snack, dan e-sertifikat. Bawa laptop masing-masing.",
     createdAt: "2026-04-18T09:00:00Z",
   },
   {
@@ -724,9 +756,14 @@ export const SEED_EVENTS: CommunityEvent[] = [
     timeRange: "09.00 - 17.00 WIB",
     district: "Tuah Madani",
     venue: "Kampus Universitas Muhammadiyah Riau, Pekanbaru",
+    lat: 0.4998,
+    lng: 101.4188,
     mode: "Hibrida",
+    onlinePlatform: "Zoom Meeting & YouTube Live",
+    onlineUrl: "https://zoom.us",
     capacity: 200,
     registeredCount: 200,
+    price: 50000,
     status: "ended",
     coverUrl:
       "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1000&q=80",
@@ -796,10 +833,12 @@ export const SEED_EVENTS: CommunityEvent[] = [
     mode: "Luring",
     capacity: 80,
     registeredCount: 49,
+    price: 25000,
     status: "upcoming",
     coverUrl:
       "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1000&q=80",
-    registrationInfo: "Peserta dianjurkan membawa sampel produk usaha masing-masing.",
+    registrationInfo:
+      "Kontribusi Rp 25.000 untuk kit foto produk & cetak katalog. Peserta dianjurkan membawa sampel produk.",
     createdAt: "2026-04-26T09:00:00Z",
   },
 ];
@@ -878,7 +917,11 @@ export const SEED_EVENT_REGISTRATIONS: EventRegistration[] = [
     contact: "0812-7788-9900 (WhatsApp)",
     notes: "Mahasiswa Informatika UMRI · Ingin ikut sesi diskusi kolaborasi komunitas.",
     consentAccepted: true,
-    status: "pending",
+    status: "confirmed",
+    paymentStatus: "free",
+    paymentMethod: "free",
+    paidAmount: 0,
+    organizerNote: "Terkonfirmasi otomatis (siapa cepat dia dapat).",
     createdAt: "2026-05-01T10:15:00Z",
     updatedAt: "2026-05-01T10:15:00Z",
   },
@@ -911,7 +954,11 @@ export const SEED_EVENT_REGISTRATIONS: EventRegistration[] = [
     contact: "0852-6588-9901",
     notes: "Membawa laptop pribadi untuk sesi praktik React & TypeScript.",
     consentAccepted: true,
-    status: "pending",
+    status: "confirmed",
+    paymentStatus: "paid",
+    paymentMethod: "qris",
+    paidAmount: 35000,
+    invoiceCode: "BLX-20260502-8421",
     createdAt: "2026-05-02T14:20:00Z",
     updatedAt: "2026-05-02T14:20:00Z",
   },

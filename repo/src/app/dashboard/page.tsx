@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -8,17 +9,21 @@ import {
   Building2,
   Calendar,
   Check,
-  Clock,
   Edit3,
   ExternalLink,
+  FileText,
+  ImagePlus,
   Lock,
   LogOut,
+  MapPin,
   Plus,
   Radio,
   Save,
   Trash2,
+  Upload,
   UserCheck,
   Users,
+  Video,
   X,
 } from "lucide-react";
 import { useBlocorexStore } from "@/lib/blocorex-store";
@@ -26,6 +31,7 @@ import { useStoreHydrated } from "@/lib/use-hydrated";
 import { PEKANBARU_DISTRICTS } from "@/lib/seed-data";
 import {
   isCommunityAdminRole,
+  type CommunityDocument,
   type CommunityEvent,
   type EventStatus,
   type EventType,
@@ -35,7 +41,17 @@ import { Input } from "@/components/ui/Input";
 import { Chip } from "@/components/ui/Chip";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
-import { cn, formatDateId } from "@/lib/utils";
+import { cn, compressImageFileToDataUrl, formatDateId, formatRupiah } from "@/lib/utils";
+
+const LocationMapPicker = dynamic(
+  () => import("@/components/map/LocationMapPicker").then((m) => m.LocationMapPicker),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-44 w-full rounded-2xl bg-[var(--bg-muted)] border border-[var(--line-200)] animate-pulse" />
+    ),
+  }
+);
 
 export default function CommunityAdminDashboardPage() {
   const router = useRouter();
@@ -44,6 +60,7 @@ export default function CommunityAdminDashboardPage() {
 
   const currentUser = useBlocorexStore((s) => s.currentUser);
   const logout = useBlocorexStore((s) => s.logout);
+  const upgradeToCommunityAdmin = useBlocorexStore((s) => s.upgradeToCommunityAdmin);
   const communities = useBlocorexStore((s) => s.communities);
   const categories = useBlocorexStore((s) => s.categories);
   const events = useBlocorexStore((s) => s.events);
@@ -79,8 +96,16 @@ export default function CommunityAdminDashboardPage() {
   const [evTime, setEvTime] = useState("09.00 - 12.00 WIB");
   const [evVenue, setEvVenue] = useState("");
   const [evDistrict, setEvDistrict] = useState<string>(PEKANBARU_DISTRICTS[0]);
+  const [evMode, setEvMode] = useState<"Luring" | "Daring" | "Hibrida">("Luring");
+  const [evLat, setEvLat] = useState(0.5071);
+  const [evLng, setEvLng] = useState(101.4478);
+  const [evOnlinePlatform, setEvOnlinePlatform] = useState("");
+  const [evOnlineUrl, setEvOnlineUrl] = useState("");
   const [evCapacity, setEvCapacity] = useState(100);
+  const [evIsPaid, setEvIsPaid] = useState(false);
+  const [evPrice, setEvPrice] = useState(25000);
   const [evStatus, setEvStatus] = useState<EventStatus>("available");
+  const [evCoverUrl, setEvCoverUrl] = useState("");
   const [evDesc, setEvDesc] = useState("");
   const [evRegInfo, setEvRegInfo] = useState("");
 
@@ -94,6 +119,14 @@ export default function CommunityAdminDashboardPage() {
   const [ncPhone, setNcPhone] = useState("");
   const [ncEmail, setNcEmail] = useState("");
   const [ncSchedule, setNcSchedule] = useState("");
+  const [ncLat, setNcLat] = useState(0.5071);
+  const [ncLng, setNcLng] = useState(101.4478);
+  const [ncPitchDeck, setNcPitchDeck] = useState<CommunityDocument | undefined>(undefined);
+  const [ncMou, setNcMou] = useState<CommunityDocument | undefined>(undefined);
+  const [ncProposal, setNcProposal] = useState<CommunityDocument | undefined>(undefined);
+  const [ncPitchUrl, setNcPitchUrl] = useState("");
+  const [ncMouUrl, setNcMouUrl] = useState("");
+  const [ncProposalUrl, setNcProposalUrl] = useState("");
 
   const activeCommunity = useMemo(
     () =>
@@ -105,12 +138,26 @@ export default function CommunityAdminDashboardPage() {
   const [profTagline, setProfTagline] = useState("");
   const [profDesc, setProfDesc] = useState("");
   const [profVision, setProfVision] = useState("");
+  const [profMissionsText, setProfMissionsText] = useState("");
+  const [profTagsText, setProfTagsText] = useState("");
   const [profCat, setProfCat] = useState("pendidikan");
   const [profDistrict, setProfDistrict] = useState<string>(PEKANBARU_DISTRICTS[0]);
   const [profAddress, setProfAddress] = useState("");
+  const [profLat, setProfLat] = useState(0.5071);
+  const [profLng, setProfLng] = useState(101.4478);
   const [profSchedule, setProfSchedule] = useState("");
   const [profPhone, setProfPhone] = useState("");
   const [profEmail, setProfEmail] = useState("");
+  const [profCoverUrl, setProfCoverUrl] = useState("");
+  const [profGalleryUrls, setProfGalleryUrls] = useState<string[]>([]);
+  const [galleryUrlInput, setGalleryUrlInput] = useState("");
+  const [profInstagram, setProfInstagram] = useState("");
+  const [profYoutube, setProfYoutube] = useState("");
+  const [profWebsite, setProfWebsite] = useState("");
+  const [profWhatsapp, setProfWhatsapp] = useState("");
+  const [profPitchDeck, setProfPitchDeck] = useState<CommunityDocument | undefined>(undefined);
+  const [profMou, setProfMou] = useState<CommunityDocument | undefined>(undefined);
+  const [profProposal, setProfProposal] = useState<CommunityDocument | undefined>(undefined);
 
   useEffect(() => {
     if (activeCommunity) {
@@ -118,12 +165,25 @@ export default function CommunityAdminDashboardPage() {
       setProfTagline(activeCommunity.tagline);
       setProfDesc(activeCommunity.description);
       setProfVision(activeCommunity.vision);
+      setProfMissionsText((activeCommunity.missions || []).join("\n"));
+      setProfTagsText((activeCommunity.tags || []).join(", "));
       setProfCat(activeCommunity.categorySlug);
       setProfDistrict(activeCommunity.district);
       setProfAddress(activeCommunity.address);
+      setProfLat(typeof activeCommunity.lat === "number" ? activeCommunity.lat : 0.5071);
+      setProfLng(typeof activeCommunity.lng === "number" ? activeCommunity.lng : 101.4478);
       setProfSchedule(activeCommunity.scheduleSummary);
       setProfPhone(activeCommunity.contactPhone);
       setProfEmail(activeCommunity.contactEmail);
+      setProfCoverUrl(activeCommunity.coverUrl || "");
+      setProfGalleryUrls(activeCommunity.galleryUrls || []);
+      setProfInstagram(activeCommunity.socials?.instagram || "");
+      setProfYoutube(activeCommunity.socials?.youtube || "");
+      setProfWebsite(activeCommunity.socials?.website || "");
+      setProfWhatsapp(activeCommunity.socials?.whatsapp || "");
+      setProfPitchDeck(activeCommunity.verificationDocs?.pitchDeck);
+      setProfMou(activeCommunity.verificationDocs?.mou);
+      setProfProposal(activeCommunity.verificationDocs?.proposal);
     }
   }, [activeCommunity]);
 
@@ -140,14 +200,68 @@ export default function CommunityAdminDashboardPage() {
   const isAuthorizedOrganizer = Boolean(
     currentUser && isCommunityAdminRole(currentUser.role)
   );
+  const isMemberAskingToCreate = Boolean(currentUser && currentUser.role === "member");
 
   useEffect(() => {
-    if (hydrated && !isAuthorizedOrganizer) {
+    if (hydrated && !currentUser) {
       router.replace("/masuk");
+    } else if (hydrated && currentUser && !isAuthorizedOrganizer && !isMemberAskingToCreate) {
+      router.replace("/admin");
     }
-  }, [hydrated, isAuthorizedOrganizer, router]);
+  }, [hydrated, currentUser, isAuthorizedOrganizer, isMemberAskingToCreate, router]);
 
-  if (!hydrated || !currentUser || !isCommunityAdminRole(currentUser.role)) {
+  if (!hydrated || !currentUser) {
+    return <div className="min-h-screen pt-28 px-6" />;
+  }
+
+  if (isMemberAskingToCreate) {
+    return (
+      <div className="min-h-screen pt-28 px-4 sm:px-6">
+        <Modal
+          isOpen={true}
+          onClose={() => router.push("/komunitas")}
+          title="Daftarkan Komunitas"
+        >
+          <div className="space-y-4">
+            <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[var(--brand-50)]/70 border border-[var(--brand-200)]">
+              <Building2 className="w-5 h-5 text-[var(--brand-600)] shrink-0 mt-0.5" />
+              <div className="text-sm text-[var(--ink-700)] leading-relaxed">
+                <strong className="text-[var(--brand-950)] block mb-0.5">
+                  Apakah Anda ingin mendaftarkan komunitas Anda?
+                </strong>
+                Dengan memilih <strong>Ya</strong>, akunmu akan diaktifkan sebagai Pengurus
+                Komunitas agar dapat mengajukan profil komunitas (beserta Pitch Deck, MoU, dan
+                Proposal) ke Pengurus Web.
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-1">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => router.push("/komunitas")}
+              >
+                Tidak
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                onClick={() => {
+                  upgradeToCommunityAdmin();
+                  setNewCommOpen(true);
+                  toast("Akunmu aktif sebagai Pengurus Komunitas! Silakan lengkapi pengajuan.", "success");
+                }}
+              >
+                Ya
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      </div>
+    );
+  }
+
+  if (!isAuthorizedOrganizer) {
     return <div className="min-h-screen pt-28 px-6" />;
   }
 
@@ -159,8 +273,19 @@ export default function CommunityAdminDashboardPage() {
     setEvTime("09.00 - 12.00 WIB");
     setEvVenue("");
     setEvDistrict(activeCommunity?.district || PEKANBARU_DISTRICTS[0]);
+    setEvMode("Luring");
+    setEvLat(typeof activeCommunity?.lat === "number" ? activeCommunity.lat : 0.5071);
+    setEvLng(typeof activeCommunity?.lng === "number" ? activeCommunity.lng : 101.4478);
+    setEvOnlinePlatform("");
+    setEvOnlineUrl("");
     setEvCapacity(100);
+    setEvIsPaid(false);
+    setEvPrice(25000);
     setEvStatus("available");
+    setEvCoverUrl(
+      activeCommunity?.coverUrl ||
+        "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1000&q=80"
+    );
     setEvDesc("");
     setEvRegInfo("Terbuka gratis bagi masyarakat dan anggota baru.");
     setEventModalOpen(true);
@@ -174,11 +299,85 @@ export default function CommunityAdminDashboardPage() {
     setEvTime(ev.timeRange);
     setEvVenue(ev.venue);
     setEvDistrict(ev.district);
+    setEvMode(ev.mode || "Luring");
+    setEvLat(
+      typeof ev.lat === "number"
+        ? ev.lat
+        : typeof activeCommunity?.lat === "number"
+          ? activeCommunity.lat
+          : 0.5071
+    );
+    setEvLng(
+      typeof ev.lng === "number"
+        ? ev.lng
+        : typeof activeCommunity?.lng === "number"
+          ? activeCommunity.lng
+          : 101.4478
+    );
+    setEvOnlinePlatform(ev.onlinePlatform || "");
+    setEvOnlineUrl(ev.onlineUrl || "");
     setEvCapacity(ev.capacity);
+    const paid = Boolean(ev.price && ev.price > 0);
+    setEvIsPaid(paid);
+    setEvPrice(paid ? ev.price || 25000 : 25000);
     setEvStatus(ev.status);
+    setEvCoverUrl(ev.coverUrl || "");
     setEvDesc(ev.description);
     setEvRegInfo(ev.registrationInfo);
     setEventModalOpen(true);
+  };
+
+  const handleUploadProfileCover = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageFileToDataUrl(file, 1080, 0.8);
+      setProfCoverUrl(dataUrl);
+      toast("Foto sampul komunitas siap disimpan", "success");
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Gagal memproses foto", "error");
+    }
+  };
+
+  const handleUploadGalleryPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (files.length === 0) return;
+    try {
+      const uploaded = await Promise.all(
+        files.slice(0, 4).map((f) => compressImageFileToDataUrl(f, 800, 0.75))
+      );
+      setProfGalleryUrls((prev) => [...prev, ...uploaded].slice(0, 8));
+      toast(`${uploaded.length} foto ditambahkan ke galeri`, "success");
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Gagal memproses foto galeri", "error");
+    }
+  };
+
+  const handleAddGalleryUrl = () => {
+    const trimmed = galleryUrlInput.trim();
+    if (!trimmed) return;
+    if (!trimmed.startsWith("http://") && !trimmed.startsWith("https://")) {
+      toast("Masukkan URL gambar yang diawali http:// atau https://", "error");
+      return;
+    }
+    setProfGalleryUrls((prev) => [...prev, trimmed].slice(0, 8));
+    setGalleryUrlInput("");
+    toast("Foto galeri ditambahkan", "success");
+  };
+
+  const handleUploadEventCover = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageFileToDataUrl(file, 960, 0.78);
+      setEvCoverUrl(dataUrl);
+      toast("Poster event berhasil dimuat", "success");
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Gagal memproses poster event", "error");
+    }
   };
 
   const handleSaveEvent = (e: React.FormEvent) => {
@@ -191,10 +390,20 @@ export default function CommunityAdminDashboardPage() {
       eventType: evType,
       date: evDate,
       timeRange: evTime.trim(),
-      venue: evVenue.trim(),
+      venue:
+        evVenue.trim() ||
+        (evMode === "Daring" ? evOnlinePlatform.trim() || "Online / Daring" : activeCommunity.address),
       district: evDistrict,
+      mode: evMode,
+      lat: evMode === "Daring" ? undefined : evLat,
+      lng: evMode === "Daring" ? undefined : evLng,
+      onlinePlatform:
+        evMode === "Luring" ? undefined : evOnlinePlatform.trim() || "Zoom / Google Meet",
+      onlineUrl: evMode === "Luring" ? undefined : evOnlineUrl.trim() || undefined,
       capacity: Number(evCapacity) || 100,
+      price: evIsPaid ? Math.max(1000, Number(evPrice) || 25000) : 0,
       status: evStatus,
+      coverUrl: evCoverUrl.trim() || undefined,
       description: evDesc.trim(),
       registrationInfo: evRegInfo.trim(),
     });
@@ -207,49 +416,178 @@ export default function CommunityAdminDashboardPage() {
     );
   };
 
+  const readDocumentFile = (file: File): Promise<CommunityDocument> =>
+    new Promise((resolve, reject) => {
+      const kb = Math.max(1, Math.round(file.size / 1024));
+      const now = new Date().toISOString();
+      if (file.size <= 450 * 1024) {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Gagal membaca file dokumen."));
+        reader.onload = () =>
+          resolve({
+            fileName: file.name,
+            fileSizeKb: kb,
+            url: String(reader.result || ""),
+            uploadedAt: now,
+          });
+        reader.readAsDataURL(file);
+        return;
+      }
+      resolve({
+        fileName: file.name,
+        fileSizeKb: kb,
+        uploadedAt: now,
+      });
+    });
+
+  const handleUploadDoc = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    setter: (doc: CommunityDocument) => void,
+    label: string
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const doc = await readDocumentFile(file);
+      setter(doc);
+      toast(`${label} (${doc.fileName}) berhasil dilampirkan`, "success");
+    } catch (err) {
+      toast(err instanceof Error ? err.message : `Gagal mengunggah ${label}`, "error");
+    }
+  };
+
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeCommunity) return;
+    if (
+      activeCommunity.status === "revision" &&
+      (!profPitchDeck || !profMou || !profProposal)
+    ) {
+      toast(
+        "Mohon lengkapi ketiga dokumen wajib (Pitch Deck, MoU, dan Proposal) sebelum kirim ulang",
+        "error"
+      );
+      return;
+    }
+    const parsedMissions = profMissionsText
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+    const parsedTags = profTagsText
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean);
     saveCommunity({
       id: activeCommunity.id,
       name: profName.trim(),
       tagline: profTagline.trim(),
       description: profDesc.trim(),
       vision: profVision.trim(),
+      missions: parsedMissions.length > 0 ? parsedMissions : activeCommunity.missions,
+      tags: parsedTags.length > 0 ? parsedTags : activeCommunity.tags,
       categorySlug: profCat,
       district: profDistrict,
       address: profAddress.trim(),
+      lat: profLat,
+      lng: profLng,
       scheduleSummary: profSchedule.trim(),
       contactPhone: profPhone.trim(),
       contactEmail: profEmail.trim(),
+      coverUrl: profCoverUrl.trim() || activeCommunity.coverUrl,
+      galleryUrls: profGalleryUrls,
+      socials: {
+        instagram: profInstagram.trim() || undefined,
+        youtube: profYoutube.trim() || undefined,
+        website: profWebsite.trim() || undefined,
+        whatsapp: profWhatsapp.trim() || undefined,
+      },
+      verificationDocs: {
+        pitchDeck: profPitchDeck,
+        mou: profMou,
+        proposal: profProposal,
+      },
     });
     toast(
       activeCommunity.status === "revision"
-        ? "Profil diperbarui dan dikirim ulang ke antrean moderator"
-        : "Profil komunitas berhasil disimpan",
+        ? "Profil & dokumen wajib diperbarui lalu dikirim ulang ke antrean moderator"
+        : "Profil & foto komunitas berhasil disimpan!",
       "success"
     );
   };
 
   const handleCreateCommunity = (e: React.FormEvent) => {
     e.preventDefault();
+    const now = new Date().toISOString();
+    const resolvedPitch: CommunityDocument | undefined =
+      ncPitchDeck ||
+      (ncPitchUrl.trim()
+        ? { fileName: "Tautan Pitch Deck", url: ncPitchUrl.trim(), uploadedAt: now }
+        : undefined);
+    const resolvedMou: CommunityDocument | undefined =
+      ncMou ||
+      (ncMouUrl.trim()
+        ? { fileName: "Tautan MoU", url: ncMouUrl.trim(), uploadedAt: now }
+        : undefined);
+    const resolvedProposal: CommunityDocument | undefined =
+      ncProposal ||
+      (ncProposalUrl.trim()
+        ? { fileName: "Tautan Proposal", url: ncProposalUrl.trim(), uploadedAt: now }
+        : undefined);
+
+    if (!resolvedPitch || !resolvedMou || !resolvedProposal) {
+      toast(
+        "Wajib melampirkan Pitch Deck, MoU, dan Proposal (upload file atau tempel tautan) sebelum mengajukan komunitas!",
+        "error"
+      );
+      return;
+    }
+
     const created = saveCommunity({
       name: ncName.trim(),
       tagline: ncTagline.trim(),
       categorySlug: ncCategory,
       district: ncDistrict,
+      lat: ncLat,
+      lng: ncLng,
       description: ncDesc.trim(),
       contactPhone: ncPhone.trim(),
       contactEmail: ncEmail.trim() || currentUser.email,
       scheduleSummary: ncSchedule.trim() || "Sabtu sore · Pertemuan rutin",
+      verificationDocs: {
+        pitchDeck: resolvedPitch,
+        mou: resolvedMou,
+        proposal: resolvedProposal,
+      },
     });
     setNewCommOpen(false);
     setNcName("");
     setNcTagline("");
     setNcDesc("");
+    setNcPitchDeck(undefined);
+    setNcMou(undefined);
+    setNcProposal(undefined);
+    setNcPitchUrl("");
+    setNcMouUrl("");
+    setNcProposalUrl("");
     setSelectedCommunityId(created.id);
-    toast("Komunitas baru diajukan ke Moderator platform", "success");
+    toast("Komunitas & dokumen wajib (Pitch Deck, MoU, Proposal) dikirim ke Pengurus Web", "success");
   };
+
+  const isPaidEventLocked = (ev: CommunityEvent) =>
+    Boolean(
+      ev.price &&
+        ev.price > 0 &&
+        (ev.registeredCount > 0 ||
+          eventRegistrations.some(
+            (r) => r.eventId === ev.id && r.paymentStatus === "paid" && r.status !== "cancelled"
+          ))
+    );
+
+  const editingEventTarget = editingEventId
+    ? events.find((e) => e.id === editingEventId)
+    : undefined;
+  const editingEventLocked = editingEventTarget ? isPaidEventLocked(editingEventTarget) : false;
 
   const pendingRegCount = communityRegistrations.filter((r) => r.status === "pending").length;
 
@@ -491,6 +829,54 @@ export default function CommunityAdminDashboardPage() {
                   />
                 </div>
               </div>
+              <div className="pt-4 border-t border-[var(--line-200)] space-y-3">
+                <div>
+                  <h3 className="font-display font-bold text-sm text-[var(--brand-950)]">
+                    Dokumen Wajib Pengajuan (Pitch Deck, MoU &amp; Proposal) *
+                  </h3>
+                  <p className="text-xs text-[var(--ink-500)]">
+                    Pastikan ketiga dokumen telah dilengkapi sebelum mengirim ulang ke Pengurus Web.
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  {(
+                    [
+                      { key: "pitchDeck", label: "Pitch Deck *", doc: profPitchDeck, setter: setProfPitchDeck },
+                      { key: "mou", label: "MoU *", doc: profMou, setter: setProfMou },
+                      { key: "proposal", label: "Proposal *", doc: profProposal, setter: setProfProposal },
+                    ] as const
+                  ).map((item) => (
+                    <div
+                      key={item.key}
+                      className="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--line-200)] space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-[var(--brand-950)]">{item.label}</span>
+                        <label className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--brand-50)] border border-[var(--brand-200)] text-[11px] font-semibold text-[var(--brand-700)] cursor-pointer">
+                          <Upload className="w-3 h-3" />
+                          <span>Upload</span>
+                          <input
+                            type="file"
+                            accept=".pdf,.ppt,.pptx,.doc,.docx"
+                            onChange={(ev) => handleUploadDoc(ev, item.setter, item.label)}
+                            className="sr-only"
+                          />
+                        </label>
+                      </div>
+                      <div className="text-[11px] text-[var(--ink-500)] truncate">
+                        {item.doc ? (
+                          <span className="text-[var(--emerald-600)] font-semibold">
+                            ✓ {item.doc.fileName}
+                          </span>
+                        ) : (
+                          <span className="text-[var(--rose-600)]">Belum diunggah</span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               <div className="flex justify-end">
                 <Button type="submit" variant="primary">
                   <Save className="w-4 h-4" />
@@ -620,67 +1006,113 @@ export default function CommunityAdminDashboardPage() {
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {communityEvents.map((ev) => (
-                      <div
-                        key={ev.id}
-                        className="card-surface rounded-2xl p-5 flex flex-col justify-between gap-4"
-                      >
-                        <div>
-                          <div className="flex items-center justify-between gap-2 mb-2">
-                            <Chip variant="brand" size="sm">
-                              {ev.eventType}
-                            </Chip>
-                            <Chip
-                              variant={
-                                ev.status === "available"
-                                  ? "emerald"
+                    {communityEvents.map((ev) => {
+                      const lockedPaid = isPaidEventLocked(ev);
+                      return (
+                        <div
+                          key={ev.id}
+                          className="card-surface rounded-2xl overflow-hidden flex flex-col justify-between"
+                        >
+                          <div>
+                            {ev.coverUrl && (
+                              <div className="relative h-32 bg-[var(--bg-muted)] overflow-hidden">
+                                <img
+                                  src={ev.coverUrl}
+                                  alt={ev.title}
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                            )}
+                            <div className="p-5 pb-3">
+                            <div className="flex flex-wrap items-center gap-2 mb-2">
+                              <Chip variant="brand" size="sm">
+                                {ev.eventType}
+                              </Chip>
+                              <Chip
+                                variant={
+                                  ev.status === "available"
+                                    ? "emerald"
+                                    : ev.status === "upcoming"
+                                      ? "cyan"
+                                      : "neutral"
+                                }
+                                size="sm"
+                              >
+                                {ev.status === "available"
+                                  ? "Tersedia"
                                   : ev.status === "upcoming"
-                                    ? "cyan"
-                                    : "neutral"
-                              }
-                              size="sm"
-                            >
-                              {ev.status === "available"
-                                ? "Tersedia"
-                                : ev.status === "upcoming"
-                                  ? "Segera hadir"
-                                  : "Berakhir"}
-                            </Chip>
+                                    ? "Segera hadir"
+                                    : "Berakhir"}
+                              </Chip>
+                              <Chip
+                                variant={ev.price && ev.price > 0 ? "amber" : "emerald"}
+                                size="sm"
+                              >
+                                {formatRupiah(ev.price)}
+                              </Chip>
+                              {lockedPaid && (
+                                <span
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--brand-50)] border border-[var(--brand-200)] text-[11px] font-semibold text-[var(--brand-700)]"
+                                  title="Sudah ada peserta berbayar — event tidak dapat dibatalkan sepihak"
+                                >
+                                  <Lock className="w-3 h-3" />
+                                  Dilindungi
+                                </span>
+                              )}
+                            </div>
+                            <h3 className="font-display font-bold text-base text-[var(--brand-950)]">
+                              {ev.title}
+                            </h3>
+                            <p className="text-xs text-[var(--ink-500)] mt-1">
+                              {formatDateId(ev.date)} · {ev.timeRange} · {ev.venue}
+                            </p>
+                            <p className="text-xs text-[var(--ink-700)] mt-2 line-clamp-2">
+                              {ev.description}
+                            </p>
+                            </div>
                           </div>
-                          <h3 className="font-display font-bold text-base text-[var(--brand-950)]">
-                            {ev.title}
-                          </h3>
-                          <p className="text-xs text-[var(--ink-500)] mt-1">
-                            {formatDateId(ev.date)} · {ev.timeRange} · {ev.venue}
-                          </p>
-                          <p className="text-xs text-[var(--ink-700)] mt-2 line-clamp-2">
-                            {ev.description}
-                          </p>
-                        </div>
 
-                        <div className="pt-3 border-t border-[var(--line-200)] flex items-center justify-between">
-                          <span className="text-xs font-medium text-[var(--ink-500)]">
-                            Peserta: {ev.registeredCount}/{ev.capacity}
-                          </span>
-                          <div className="flex items-center gap-2">
-                            <Button size="sm" variant="outline" onClick={() => openEditEvent(ev)}>
-                              <Edit3 className="w-3.5 h-3.5" />
-                              <span>Ubah</span>
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="destructive"
-                              onClick={() => {
-                                deleteEvent(ev.id);
-                                toast("Kegiatan dihapus", "info");
-                              }}
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </Button>
+                          <div className="px-5 py-3 border-t border-[var(--line-200)] flex items-center justify-between gap-2">
+                            <span className="text-xs font-medium text-[var(--ink-500)]">
+                              Peserta: {ev.registeredCount}/{ev.capacity}
+                            </span>
+                            <div className="flex items-center gap-2">
+                              <Button size="sm" variant="outline" onClick={() => openEditEvent(ev)}>
+                                <Edit3 className="w-3.5 h-3.5" />
+                                <span>Ubah</span>
+                              </Button>
+                              {lockedPaid ? (
+                                <span
+                                  className="inline-flex items-center gap-1 h-9 px-3 rounded-xl bg-[var(--bg-muted)] border border-[var(--line-200)] text-[11px] font-semibold text-[var(--ink-400)] select-none"
+                                  title="Event berbayar yang sudah memiliki peserta bayar tidak dapat dibatalkan sepihak"
+                                >
+                                  <Lock className="w-3.5 h-3.5" />
+                                  <span>Terkunci</span>
+                                </span>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  variant="destructive"
+                                  onClick={() => {
+                                    const ok = deleteEvent(ev.id);
+                                    if (!ok) {
+                                      toast(
+                                        "Event berbayar dengan peserta lunas tidak dapat dibatalkan sepihak",
+                                        "error"
+                                      );
+                                      return;
+                                    }
+                                    toast("Kegiatan dihapus", "info");
+                                  }}
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </Button>
+                              )}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -725,6 +1157,15 @@ export default function CommunityAdminDashboardPage() {
                                   ? "Dibatalkan"
                                   : "Menunggu"}
                             </Chip>
+                            {er.paymentStatus === "paid" ? (
+                              <Chip variant="brand" size="sm">
+                                Lunas · {formatRupiah(er.paidAmount)}
+                              </Chip>
+                            ) : (
+                              <Chip variant="neutral" size="sm">
+                                Gratis · Auto-ACC
+                              </Chip>
+                            )}
                           </div>
                           <div className="text-xs font-semibold text-[var(--brand-600)] mt-1">
                             Event: {er.eventTitle}
@@ -734,54 +1175,97 @@ export default function CommunityAdminDashboardPage() {
                           </div>
                           <div className="text-[11px] text-[var(--ink-400)] mt-0.5">
                             Mendaftar {formatDateId(er.createdAt)}
+                            {er.invoiceCode ? ` · Invoice ${er.invoiceCode}` : ""}
                           </div>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2">
-                          <Button
-                            size="sm"
-                            variant="primary"
-                            onClick={() => {
-                              updateEventRegistrationStatus(
-                                er.id,
-                                "confirmed",
-                                noteById[er.id] ||
-                                  "Kehadiran terkonfirmasi! Kami tunggu kehadiranmu di lokasi acara."
-                              );
-                              toast(`Pendaftaran ${er.participantName} dikonfirmasi`, "success");
-                            }}
-                          >
-                            <Check className="w-3.5 h-3.5" />
-                            <span>Konfirmasi</span>
-                          </Button>
+                          {er.paymentStatus === "paid" ? (
+                            <>
+                              <span
+                                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-[var(--emerald-50)] border border-[var(--emerald-100)] text-xs font-semibold text-[var(--emerald-600)]"
+                                title="Tiket berbayar lunas tidak dapat dibatalkan sepihak oleh pengurus"
+                              >
+                                <Lock className="w-3.5 h-3.5" />
+                                <span>Tiket Lunas · Terkunci</span>
+                              </span>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  updateEventRegistrationStatus(
+                                    er.id,
+                                    "confirmed",
+                                    noteById[er.id] ||
+                                      er.organizerNote ||
+                                      "Pembayaran terverifikasi otomatis · Tiket aktif."
+                                  );
+                                  toast(`Catatan untuk ${er.participantName} disimpan`, "success");
+                                }}
+                              >
+                                <Save className="w-3.5 h-3.5" />
+                                <span>Simpan catatan</span>
+                              </Button>
+                            </>
+                          ) : (
+                            <>
+                              {er.status !== "confirmed" && (
+                                <Button
+                                  size="sm"
+                                  variant="primary"
+                                  onClick={() => {
+                                    updateEventRegistrationStatus(
+                                      er.id,
+                                      "confirmed",
+                                      noteById[er.id] ||
+                                        "Terkonfirmasi otomatis (siapa cepat dia dapat)."
+                                    );
+                                    toast(
+                                      `Pendaftaran ${er.participantName} dikonfirmasi`,
+                                      "success"
+                                    );
+                                  }}
+                                >
+                                  <Check className="w-3.5 h-3.5" />
+                                  <span>Konfirmasi</span>
+                                </Button>
+                              )}
 
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              updateEventRegistrationStatus(er.id, "pending", noteById[er.id]);
-                              toast("Status dikembalikan ke Menunggu", "info");
-                            }}
-                          >
-                            <Clock className="w-3.5 h-3.5" />
-                            <span>Tunda</span>
-                          </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  updateEventRegistrationStatus(
+                                    er.id,
+                                    er.status,
+                                    noteById[er.id] ?? er.organizerNote ?? ""
+                                  );
+                                  toast(`Catatan untuk ${er.participantName} disimpan`, "success");
+                                }}
+                              >
+                                <Save className="w-3.5 h-3.5" />
+                                <span>Simpan catatan</span>
+                              </Button>
 
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            onClick={() => {
-                              updateEventRegistrationStatus(
-                                er.id,
-                                "cancelled",
-                                noteById[er.id] || "Mohon maaf, kuota sesi ini sudah penuh."
-                              );
-                              toast(`Pendaftaran ${er.participantName} dibatalkan`, "info");
-                            }}
-                          >
-                            <X className="w-3.5 h-3.5" />
-                            <span>Batalkan</span>
-                          </Button>
+                              {er.status !== "cancelled" && (
+                                <Button
+                                  size="sm"
+                                  variant="destructive"
+                                  onClick={() => {
+                                    updateEventRegistrationStatus(
+                                      er.id,
+                                      "cancelled",
+                                      noteById[er.id] || "Pendaftaran dibatalkan atas permintaan."
+                                    );
+                                    toast(`Pendaftaran ${er.participantName} dibatalkan`, "info");
+                                  }}
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                  <span>Batalkan</span>
+                                </Button>
+                              )}
+                            </>
+                          )}
                         </div>
                       </div>
 
@@ -809,9 +1293,59 @@ export default function CommunityAdminDashboardPage() {
             {activeTab === "profile" && (
               <form
                 onSubmit={handleSaveProfile}
-                className="card-surface rounded-3xl p-6 sm:p-8 space-y-5"
+                className="card-surface rounded-3xl p-6 sm:p-8 space-y-6"
               >
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Foto Sampul Komunitas */}
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="font-display font-bold text-sm text-[var(--brand-950)]">
+                        Foto sampul komunitas
+                      </h3>
+                      <p className="text-xs text-[var(--ink-500)]">
+                        Tampil di kartu direktori /komunitas dan header halaman profil komunitasmu.
+                      </p>
+                    </div>
+                    <label className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[var(--brand-50)] border border-[var(--brand-200)] text-xs font-semibold text-[var(--brand-700)] hover:bg-[var(--brand-100)] transition-colors cursor-pointer">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>Upload foto</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleUploadProfileCover}
+                        className="sr-only"
+                      />
+                    </label>
+                  </div>
+
+                  <div className="relative h-44 sm:h-52 rounded-2xl overflow-hidden bg-[var(--bg-muted)] border border-[var(--line-200)]">
+                    {profCoverUrl ? (
+                      <img
+                        src={profCoverUrl}
+                        alt={profName || "Sampul komunitas"}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-xs text-[var(--ink-400)]">
+                        Belum ada foto sampul
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[var(--ink-500)] mb-1">
+                      Atau tempel URL foto sampul
+                    </label>
+                    <Input
+                      value={profCoverUrl.startsWith("data:") ? "" : profCoverUrl}
+                      onChange={(e) => setProfCoverUrl(e.target.value)}
+                      placeholder="https://images.unsplash.com/..."
+                      className="h-9 text-xs"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[var(--line-200)]">
                   <div>
                     <label className="block text-xs font-semibold text-[var(--brand-950)] mb-1">
                       Nama komunitas *
@@ -865,11 +1399,37 @@ export default function CommunityAdminDashboardPage() {
                   />
                 </div>
 
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-[var(--brand-950)] mb-1">
+                      Visi komunitas
+                    </label>
+                    <Input value={profVision} onChange={(e) => setProfVision(e.target.value)} />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[var(--brand-950)] mb-1">
+                      Tag / topik minat (pisahkan dengan koma)
+                    </label>
+                    <Input
+                      value={profTagsText}
+                      onChange={(e) => setProfTagsText(e.target.value)}
+                      placeholder="Literasi, Relawan, Diskusi"
+                    />
+                  </div>
+                </div>
+
                 <div>
                   <label className="block text-xs font-semibold text-[var(--brand-950)] mb-1">
-                    Visi komunitas
+                    Misi komunitas (satu misi per baris)
                   </label>
-                  <Input value={profVision} onChange={(e) => setProfVision(e.target.value)} />
+                  <textarea
+                    rows={3}
+                    value={profMissionsText}
+                    onChange={(e) => setProfMissionsText(e.target.value)}
+                    placeholder="Tulis setiap poin misi pada baris baru..."
+                    className="w-full p-3.5 rounded-[var(--radius-input)] bg-white border border-[var(--line-200)] text-sm"
+                  />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -936,6 +1496,149 @@ export default function CommunityAdminDashboardPage() {
                   </div>
                 </div>
 
+                {/* Titik Lokasi Komunitas pada Peta Pekanbaru */}
+                <div className="pt-4 border-t border-[var(--line-200)] space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="font-display font-bold text-sm text-[var(--brand-950)] inline-flex items-center gap-1.5">
+                        <MapPin className="w-4 h-4 text-[var(--brand-600)]" />
+                        <span>Titik lokasi komunitas di peta Pekanbaru</span>
+                      </h3>
+                      <p className="text-xs text-[var(--ink-500)]">
+                        Klik peta atau geser pin untuk menentukan posisi komunitasmu di Peta{" "}
+                        <code>/komunitas</code>.
+                      </p>
+                    </div>
+                    <span className="text-[11px] font-mono font-semibold text-[var(--brand-700)] bg-[var(--brand-50)] border border-[var(--brand-200)] px-2.5 py-1 rounded-lg">
+                      {profLat.toFixed(5)}, {profLng.toFixed(5)}
+                    </span>
+                  </div>
+                  <LocationMapPicker
+                    lat={profLat}
+                    lng={profLng}
+                    label={profName || activeCommunity.name}
+                    heightClass="h-56"
+                    onChange={(nextLat, nextLng) => {
+                      setProfLat(nextLat);
+                      setProfLng(nextLng);
+                    }}
+                  />
+                </div>
+
+                {/* Media Sosial */}
+                <div className="pt-4 border-t border-[var(--line-200)] space-y-3">
+                  <h3 className="font-display font-bold text-sm text-[var(--brand-950)]">
+                    Tautan media sosial &amp; kanal resmi
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label className="block text-xs font-semibold text-[var(--brand-950)] mb-1">
+                        Instagram
+                      </label>
+                      <Input
+                        value={profInstagram}
+                        onChange={(e) => setProfInstagram(e.target.value)}
+                        placeholder="https://instagram.com/komunitasmu"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[var(--brand-950)] mb-1">
+                        YouTube
+                      </label>
+                      <Input
+                        value={profYoutube}
+                        onChange={(e) => setProfYoutube(e.target.value)}
+                        placeholder="https://youtube.com/@komunitasmu"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[var(--brand-950)] mb-1">
+                        Website
+                      </label>
+                      <Input
+                        value={profWebsite}
+                        onChange={(e) => setProfWebsite(e.target.value)}
+                        placeholder="https://komunitasmu.id"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[var(--brand-950)] mb-1">
+                        Link WhatsApp / Grup Info
+                      </label>
+                      <Input
+                        value={profWhatsapp}
+                        onChange={(e) => setProfWhatsapp(e.target.value)}
+                        placeholder="https://wa.me/62812xxxx"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Galeri Dokumentasi Komunitas */}
+                <div className="pt-4 border-t border-[var(--line-200)] space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="font-display font-bold text-sm text-[var(--brand-950)]">
+                        Galeri dokumentasi ({profGalleryUrls.length}/8)
+                      </h3>
+                      <p className="text-xs text-[var(--ink-500)]">
+                        Foto kegiatan komunitas yang tampil di tab Galeri profil publik.
+                      </p>
+                    </div>
+                    <label className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[var(--brand-50)] border border-[var(--brand-200)] text-xs font-semibold text-[var(--brand-700)] hover:bg-[var(--brand-100)] transition-colors cursor-pointer">
+                      <ImagePlus className="w-3.5 h-3.5" />
+                      <span>Upload foto galeri</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        onChange={handleUploadGalleryPhoto}
+                        className="sr-only"
+                      />
+                    </label>
+                  </div>
+
+                  {profGalleryUrls.length > 0 && (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      {profGalleryUrls.map((url, idx) => (
+                        <div
+                          key={`${url.slice(0, 32)}-${idx}`}
+                          className="relative group h-24 rounded-xl overflow-hidden border border-[var(--line-200)] bg-[var(--bg-muted)]"
+                        >
+                          <img
+                            src={url}
+                            alt={`Galeri ${idx + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setProfGalleryUrls((prev) => prev.filter((_, i) => i !== idx))
+                            }
+                            aria-label="Hapus foto galeri"
+                            className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/65 text-white flex items-center justify-center opacity-90 hover:bg-[var(--rose-600)] transition-colors cursor-pointer"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-2">
+                    <Input
+                      value={galleryUrlInput}
+                      onChange={(e) => setGalleryUrlInput(e.target.value)}
+                      placeholder="Atau tempel URL foto galeri (https://...)"
+                      className="h-9 text-xs flex-1"
+                    />
+                    <Button type="button" variant="outline" size="sm" onClick={handleAddGalleryUrl}>
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Tambah URL</span>
+                    </Button>
+                  </div>
+                </div>
+
                 <div className="flex justify-end pt-2">
                   <Button type="submit" variant="primary">
                     <Save className="w-4 h-4" />
@@ -955,6 +1658,40 @@ export default function CommunityAdminDashboardPage() {
         title={editingEventId ? "Ubah kegiatan" : "Terbitkan kegiatan baru"}
       >
         <form onSubmit={handleSaveEvent} className="space-y-3.5">
+          {/* Poster / Foto Cover Event */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <label className="block text-xs font-semibold text-[var(--brand-950)]">
+                Foto poster / sampul event
+              </label>
+              <label className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg bg-[var(--brand-50)] border border-[var(--brand-200)] text-[11px] font-semibold text-[var(--brand-700)] hover:bg-[var(--brand-100)] transition-colors cursor-pointer">
+                <Upload className="w-3 h-3" />
+                <span>Upload foto</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleUploadEventCover}
+                  className="sr-only"
+                />
+              </label>
+            </div>
+            {evCoverUrl && (
+              <div className="relative h-28 rounded-xl overflow-hidden border border-[var(--line-200)] bg-[var(--bg-muted)]">
+                <img
+                  src={evCoverUrl}
+                  alt={evTitle || "Poster event"}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            )}
+            <Input
+              value={evCoverUrl.startsWith("data:") ? "" : evCoverUrl}
+              onChange={(e) => setEvCoverUrl(e.target.value)}
+              placeholder="Atau tempel URL foto event (https://...)"
+              className="h-9 text-xs"
+            />
+          </div>
+
           <div>
             <label className="block text-xs font-semibold text-[var(--brand-950)] mb-1">
               Judul kegiatan *
@@ -1028,16 +1765,20 @@ export default function CommunityAdminDashboardPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="block text-xs font-semibold text-[var(--brand-950)] mb-1">
-                Tempat pelaksanaan *
+                {evMode === "Daring" ? "Keterangan lokasi (Opsional)" : "Tempat pelaksanaan *"}
               </label>
               <Input
-                required
+                required={evMode !== "Daring"}
                 value={evVenue}
                 onChange={(e) => setEvVenue(e.target.value)}
-                placeholder="Pustaka Wilayah Soeman HS"
+                placeholder={
+                  evMode === "Daring"
+                    ? "Online dari Pekanbaru"
+                    : "Pustaka Wilayah Soeman HS"
+                }
               />
             </div>
 
@@ -1057,19 +1798,139 @@ export default function CommunityAdminDashboardPage() {
                 ))}
               </select>
             </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[var(--brand-950)] mb-1">
+                Pelaksanaan
+              </label>
+              <select
+                value={evMode}
+                onChange={(e) => setEvMode(e.target.value as "Luring" | "Daring" | "Hibrida")}
+                className="w-full h-11 px-3 rounded-[var(--radius-input)] bg-white border border-[var(--line-200)] text-xs sm:text-sm"
+              >
+                <option value="Luring">Luring (Offline)</option>
+                <option value="Daring">Daring (Online)</option>
+                <option value="Hibrida">Hibrida</option>
+              </select>
+            </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-[var(--brand-950)] mb-1">
-              Kuota peserta
-            </label>
-            <Input
-              type="number"
-              min={5}
-              value={evCapacity}
-              onChange={(e) => setEvCapacity(Number(e.target.value))}
-            />
+          {/* Platform Daring (tampil jika Daring atau Hibrida) */}
+          {(evMode === "Daring" || evMode === "Hibrida") && (
+            <div className="p-3.5 rounded-2xl bg-[var(--brand-50)]/60 border border-[var(--brand-200)] space-y-2.5">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--brand-950)]">
+                <Video className="w-3.5 h-3.5 text-[var(--brand-600)]" />
+                <span>Informasi Platform Daring</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-semibold text-[var(--brand-950)] mb-1">
+                    Platform daring *
+                  </label>
+                  <Input
+                    required
+                    value={evOnlinePlatform}
+                    onChange={(e) => setEvOnlinePlatform(e.target.value)}
+                    placeholder="Contoh: Zoom Meeting / Google Meet / Discord"
+                    className="h-9 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-[var(--brand-950)] mb-1">
+                    Tautan rapat (Opsional)
+                  </label>
+                  <Input
+                    value={evOnlineUrl}
+                    onChange={(e) => setEvOnlineUrl(e.target.value)}
+                    placeholder="https://meet.google.com/..."
+                    className="h-9 text-xs"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Peta Lokasi Acara (tampil jika Luring atau Hibrida) */}
+          {(evMode === "Luring" || evMode === "Hibrida") && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-xs font-semibold text-[var(--brand-950)] inline-flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-[var(--brand-600)]" />
+                  <span>Pin lokasi acara di peta</span>
+                </label>
+                <span className="text-[11px] font-mono text-[var(--ink-500)]">
+                  {evLat.toFixed(5)}, {evLng.toFixed(5)}
+                </span>
+              </div>
+              <LocationMapPicker
+                lat={evLat}
+                lng={evLng}
+                label={evVenue || "Lokasi Event"}
+                heightClass="h-44"
+                onChange={(nextLat, nextLng) => {
+                  setEvLat(nextLat);
+                  setEvLng(nextLng);
+                }}
+              />
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-[var(--brand-950)] mb-1">
+                Kuota peserta
+              </label>
+              <Input
+                type="number"
+                min={5}
+                value={evCapacity}
+                onChange={(e) => setEvCapacity(Number(e.target.value))}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[var(--brand-950)] mb-1">
+                Tipe tiket
+              </label>
+              <select
+                value={evIsPaid ? "paid" : "free"}
+                disabled={editingEventLocked}
+                onChange={(e) => setEvIsPaid(e.target.value === "paid")}
+                className="w-full h-11 px-3 rounded-[var(--radius-input)] bg-white border border-[var(--line-200)] text-xs sm:text-sm disabled:bg-[var(--bg-muted)] disabled:text-[var(--ink-400)] disabled:cursor-not-allowed"
+              >
+                <option value="free">Gratis (Auto-ACC)</option>
+                <option value="paid">Berbayar</option>
+              </select>
+            </div>
+
+            {evIsPaid && (
+              <div>
+                <label className="block text-xs font-semibold text-[var(--brand-950)] mb-1">
+                  Harga tiket (Rp) *
+                </label>
+                <Input
+                  type="number"
+                  min={1000}
+                  step={1000}
+                  required
+                  disabled={editingEventLocked}
+                  value={evPrice}
+                  onChange={(e) => setEvPrice(Number(e.target.value))}
+                  placeholder="25000"
+                />
+              </div>
+            )}
           </div>
+
+          {editingEventLocked && (
+            <div className="p-3 rounded-xl bg-[var(--brand-50)] border border-[var(--brand-200)] flex items-start gap-2 text-[11px] text-[var(--brand-700)]">
+              <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              <span>
+                Sudah ada peserta yang membayar tiket. Tipe tiket &amp; harga dikunci, dan event
+                tidak dapat dibatalkan sepihak.
+              </span>
+            </div>
+          )}
 
           <div>
             <label className="block text-xs font-semibold text-[var(--brand-950)] mb-1">
@@ -1081,6 +1942,17 @@ export default function CommunityAdminDashboardPage() {
               value={evDesc}
               onChange={(e) => setEvDesc(e.target.value)}
               className="w-full p-3 rounded-[var(--radius-input)] bg-white border border-[var(--line-200)] text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[var(--brand-950)] mb-1">
+              Informasi pendaftaran &amp; kehadiran
+            </label>
+            <Input
+              value={evRegInfo}
+              onChange={(e) => setEvRegInfo(e.target.value)}
+              placeholder="Contoh: Bawa laptop pribadi, e-sertifikat tersedia."
             />
           </div>
 
@@ -1208,6 +2080,120 @@ export default function CommunityAdminDashboardPage() {
               placeholder="Minggu pagi · Hunting & diskusi karya"
             />
           </div>
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-xs font-semibold text-[var(--brand-950)] inline-flex items-center gap-1">
+                <MapPin className="w-3.5 h-3.5 text-[var(--brand-600)]" />
+                <span>Pin lokasi di peta Pekanbaru</span>
+              </label>
+              <span className="text-[11px] font-mono text-[var(--ink-500)]">
+                {ncLat.toFixed(4)}, {ncLng.toFixed(4)}
+              </span>
+            </div>
+            <LocationMapPicker
+              lat={ncLat}
+              lng={ncLng}
+              label={ncName || "Komunitas Baru"}
+              heightClass="h-40"
+              onChange={(lat, lng) => {
+                setNcLat(lat);
+                setNcLng(lng);
+              }}
+            />
+          </div>
+          {/* Dokumen Wajib Pengajuan: Pitch Deck, MoU, Proposal */}
+          <div className="p-3.5 rounded-2xl bg-[var(--brand-50)]/60 border border-[var(--brand-200)] space-y-3">
+            <div>
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--brand-950)]">
+                <FileText className="w-4 h-4 text-[var(--brand-600)]" />
+                <span>Dokumen Wajib untuk Pengurus Web *</span>
+              </div>
+              <p className="text-[11px] text-[var(--ink-500)] mt-0.5">
+                Setiap komunitas wajib melampirkan Pitch Deck, MoU, dan Proposal (upload PDF/PPT/DOC
+                atau tempel tautan Drive).
+              </p>
+            </div>
+
+            {(
+              [
+                {
+                  key: "pitch",
+                  label: "1. Pitch Deck Komunitas *",
+                  doc: ncPitchDeck,
+                  setter: setNcPitchDeck,
+                  urlVal: ncPitchUrl,
+                  setUrlVal: setNcPitchUrl,
+                  accept: ".pdf,.ppt,.pptx",
+                  placeholder: "Atau tempel tautan Pitch Deck (Google Drive / Canva)",
+                },
+                {
+                  key: "mou",
+                  label: "2. MoU (Nota Kesepahaman) *",
+                  doc: ncMou,
+                  setter: setNcMou,
+                  urlVal: ncMouUrl,
+                  setUrlVal: setNcMouUrl,
+                  accept: ".pdf,.doc,.docx",
+                  placeholder: "Atau tempel tautan MoU (Google Drive / PDF)",
+                },
+                {
+                  key: "proposal",
+                  label: "3. Proposal Komunitas *",
+                  doc: ncProposal,
+                  setter: setNcProposal,
+                  urlVal: ncProposalUrl,
+                  setUrlVal: setNcProposalUrl,
+                  accept: ".pdf,.doc,.docx",
+                  placeholder: "Atau tempel tautan Proposal (Google Drive / PDF)",
+                },
+              ] as const
+            ).map((item) => (
+              <div
+                key={item.key}
+                className="p-2.5 rounded-xl bg-white border border-[var(--line-200)] space-y-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[var(--brand-950)]">
+                    {item.label}
+                  </span>
+                  <label className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--brand-50)] border border-[var(--brand-200)] text-[11px] font-semibold text-[var(--brand-700)] hover:bg-[var(--brand-100)] cursor-pointer shrink-0">
+                    <Upload className="w-3 h-3" />
+                    <span>{item.doc ? "Ganti file" : "Upload file"}</span>
+                    <input
+                      type="file"
+                      accept={item.accept}
+                      onChange={(ev) => handleUploadDoc(ev, item.setter, item.label)}
+                      className="sr-only"
+                    />
+                  </label>
+                </div>
+                {item.doc ? (
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--emerald-600)] font-semibold bg-[var(--emerald-50)] px-2.5 py-1.5 rounded-lg">
+                    <span className="truncate">
+                      ✓ {item.doc.fileName}
+                      {item.doc.fileSizeKb ? ` (${item.doc.fileSizeKb} KB)` : ""}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => item.setter(undefined)}
+                      className="text-[var(--ink-500)] hover:text-[var(--rose-600)] cursor-pointer"
+                      aria-label="Hapus file"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ) : (
+                  <Input
+                    value={item.urlVal}
+                    onChange={(e) => item.setUrlVal(e.target.value)}
+                    placeholder={item.placeholder}
+                    className="h-8 text-xs"
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="ghost" onClick={() => setNewCommOpen(false)}>
               Batal
