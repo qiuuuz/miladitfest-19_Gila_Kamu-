@@ -311,59 +311,92 @@ function fromLogRow(r: Record<string, unknown>): RealtimeActivity {
 }
 
 // --- Non-blocking Write Helpers ---
+// Catatan: PostgREST builder di @supabase/supabase-js bersifat lazy (baru mengeksekusi fetch saat .then() dipanggil).
+
+function executeSupabaseMutation(
+  label: string,
+  query: PromiseLike<{ error: { message: string } | null }>
+) {
+  void Promise.resolve(query).then(({ error }) => {
+    if (error) {
+      console.error(`[BlocoreX Supabase] ${label} gagal:`, error.message);
+    }
+  });
+}
 
 export function pushProfileToSupabase(u: UserProfile) {
   const sb = getSupabaseBrowserClient();
   if (!sb) return;
-  void sb.from("profiles").upsert(toProfileRow(u), { onConflict: "email" });
+  executeSupabaseMutation(
+    "upsert profiles",
+    sb.from("profiles").upsert(toProfileRow(u), { onConflict: "email" })
+  );
 }
 
 export function pushCategoryToSupabase(c: Category) {
   const sb = getSupabaseBrowserClient();
   if (!sb) return;
-  void sb.from("categories").upsert(toCategoryRow(c), { onConflict: "id" });
+  executeSupabaseMutation(
+    "upsert categories",
+    sb.from("categories").upsert(toCategoryRow(c), { onConflict: "id" })
+  );
 }
 
 export function removeCategoryFromSupabase(id: string) {
   const sb = getSupabaseBrowserClient();
   if (!sb) return;
-  void sb.from("categories").delete().eq("id", id);
+  executeSupabaseMutation("delete categories", sb.from("categories").delete().eq("id", id));
 }
 
 export function pushCommunityToSupabase(c: Community) {
   const sb = getSupabaseBrowserClient();
   if (!sb) return;
-  void sb.from("communities").upsert(toCommunityRow(c), { onConflict: "id" });
+  executeSupabaseMutation(
+    "upsert communities",
+    sb.from("communities").upsert(toCommunityRow(c), { onConflict: "id" })
+  );
 }
 
 export function pushEventToSupabase(e: CommunityEvent) {
   const sb = getSupabaseBrowserClient();
   if (!sb) return;
-  void sb.from("events").upsert(toEventRow(e), { onConflict: "id" });
+  executeSupabaseMutation(
+    "upsert events",
+    sb.from("events").upsert(toEventRow(e), { onConflict: "id" })
+  );
 }
 
 export function removeEventFromSupabase(id: string) {
   const sb = getSupabaseBrowserClient();
   if (!sb) return;
-  void sb.from("events").delete().eq("id", id);
+  executeSupabaseMutation("delete events", sb.from("events").delete().eq("id", id));
 }
 
 export function pushEventRegistrationToSupabase(er: EventRegistration) {
   const sb = getSupabaseBrowserClient();
   if (!sb) return;
-  void sb.from("event_registrations").upsert(toEventRegRow(er), { onConflict: "id" });
+  executeSupabaseMutation(
+    "upsert event_registrations",
+    sb.from("event_registrations").upsert(toEventRegRow(er), { onConflict: "id" })
+  );
 }
 
 export function pushReportToSupabase(rep: ContentReport) {
   const sb = getSupabaseBrowserClient();
   if (!sb) return;
-  void sb.from("reports").upsert(toReportRow(rep), { onConflict: "id" });
+  executeSupabaseMutation(
+    "upsert reports",
+    sb.from("reports").upsert(toReportRow(rep), { onConflict: "id" })
+  );
 }
 
 export function pushRealtimeLogToSupabase(log: RealtimeActivity) {
   const sb = getSupabaseBrowserClient();
   if (!sb) return;
-  void sb.from("realtime_logs").upsert(toLogRow(log), { onConflict: "id" });
+  executeSupabaseMutation(
+    "upsert realtime_logs",
+    sb.from("realtime_logs").upsert(toLogRow(log), { onConflict: "id" })
+  );
 }
 
 // --- Full Initial Fetch + Auto-Seed if Empty ---

@@ -30,7 +30,7 @@ import {
 } from "lucide-react";
 import { useBlocorexStore } from "@/lib/blocorex-store";
 import { useStoreHydrated } from "@/lib/use-hydrated";
-import type { EventRegistration, PaymentMethod } from "@/domain/types";
+import { isPlatformStaffRole, type EventRegistration, type PaymentMethod } from "@/domain/types";
 import { Chip } from "@/components/ui/Chip";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -164,11 +164,40 @@ export default function EventDetailPage() {
     );
   }
 
+  const hostCommunity = communities.find((c) => c.id === event.communityId);
+  const canPreviewHiddenEvent = Boolean(
+    currentUser &&
+      (isPlatformStaffRole(currentUser.role) ||
+        (hostCommunity &&
+          (currentUser.id === hostCommunity.organizerId ||
+            currentUser.email.toLowerCase() === hostCommunity.contactEmail.toLowerCase())))
+  );
+
+  if (hostCommunity && hostCommunity.status !== "approved" && !canPreviewHiddenEvent) {
+    return (
+      <div className="min-h-screen pt-32 px-4 sm:px-6">
+        <div className="max-w-xl mx-auto card-surface rounded-3xl p-8 text-center">
+          <h1 className="font-display font-bold text-2xl text-[var(--brand-950)]">
+            Event Tidak Tersedia
+          </h1>
+          <p className="text-sm text-[var(--ink-500)] mt-2">
+            Komunitas penyelenggara event ini sedang ditangguhkan atau menunggu persetujuan moderator.
+          </p>
+          <Link
+            href="/event"
+            className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[var(--brand-600)] text-white text-sm font-semibold"
+          >
+            Kembali ke Daftar Event
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   const isQuotaFull = event.registeredCount >= event.capacity;
   const fillPct = Math.min(100, Math.round((event.registeredCount / event.capacity) * 100));
   const ticketPrice = event.price && event.price > 0 ? event.price : 0;
   const isPaidEvent = ticketPrice > 0;
-  const hostCommunity = communities.find((c) => c.id === event.communityId);
   const eventLat =
     typeof event.lat === "number"
       ? event.lat

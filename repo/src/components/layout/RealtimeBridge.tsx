@@ -80,6 +80,14 @@ export const RealtimeBridge: React.FC = () => {
       void pullFromSupabase();
     }
 
+    const onVisibilityOrFocus = () => {
+      if (supabase && document.visibilityState === "visible") {
+        scheduleSupabasePull();
+      }
+    };
+    window.addEventListener("focus", onVisibilityOrFocus);
+    document.addEventListener("visibilitychange", onVisibilityOrFocus);
+
     const channel = supabase
       ? supabase
           .channel("blocorex-db-live")
@@ -110,6 +118,8 @@ export const RealtimeBridge: React.FC = () => {
       if (syncTimer !== null) window.clearTimeout(syncTimer);
       if (bc) bc.close();
       window.removeEventListener("storage", onStorage);
+      window.removeEventListener("focus", onVisibilityOrFocus);
+      document.removeEventListener("visibilitychange", onVisibilityOrFocus);
       if (supabase && channel) {
         void supabase.removeChannel(channel);
       }
