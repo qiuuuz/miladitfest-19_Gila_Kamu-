@@ -279,19 +279,25 @@ export const LandingTour: React.FC = () => {
               <div className="mt-5 grid grid-cols-2 gap-3">
                 <div className="rounded-2xl bg-[var(--bg-canvas)] border border-[var(--line-200)] p-4">
                   <div className="font-display font-extrabold text-2xl text-[var(--brand-950)]">
-                    <CountUp to={1167599} separator="." duration={1.5} />
+                    <CountUp to={1046046} separator="." duration={1.5} />
                   </div>
                   <div className="text-xs text-[var(--ink-500)] mt-1">
-                    Penduduk Pekanbaru (BPS 2024)
+                    Penduduk Pekanbaru (BPS 2026)
+                  </div>
+                  <div className="text-[10px] text-[var(--ink-400)] mt-0.5">
+                    Data kependudukan 30 Jun 2026: 1.205.594
                   </div>
                 </div>
 
                 <div className="rounded-2xl bg-[var(--bg-canvas)] border border-[var(--line-200)] p-4">
                   <div className="font-display font-extrabold text-2xl text-[var(--brand-600)]">
-                    <CountUp to={288256} separator="." duration={1.5} />
+                    <CountUp to={273710} separator="." duration={1.5} />
                   </div>
                   <div className="text-xs text-[var(--ink-500)] mt-1">
                     Usia muda 15–29 tahun
+                  </div>
+                  <div className="text-[10px] text-[var(--ink-400)] mt-0.5">
+                    Proyeksi BPS Jun 2024 (Databoks)
                   </div>
                 </div>
               </div>
