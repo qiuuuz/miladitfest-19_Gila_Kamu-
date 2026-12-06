@@ -29,6 +29,18 @@ import {
   SEED_USERS,
 } from "./seed-data";
 import { slugify } from "./utils";
+import {
+  pushCategoryToSupabase,
+  pushCommunityToSupabase,
+  pushEventRegistrationToSupabase,
+  pushEventToSupabase,
+  pushProfileToSupabase,
+  pushRealtimeLogToSupabase,
+  pushReportToSupabase,
+  removeCategoryFromSupabase,
+  removeEventFromSupabase,
+  type SupabaseSnapshot,
+} from "./supabase-sync";
 
 export const REALTIME_CHANNEL_NAME = "blocorex-realtime-v2";
 const TAB_SESSION_KEY = "blocorex-tab-session-v2";
@@ -98,6 +110,7 @@ interface BlocorexAppState {
   lastSyncedAt: string;
 
   hydrateTabUser: () => void;
+  applySupabaseSnapshot: (snapshot: SupabaseSnapshot) => void;
 
   loginWithEmail: (email: string, name?: string, role?: UserRole) => UserProfile;
   loginWithGoogle: (input: {
@@ -233,6 +246,19 @@ export const useBlocorexStore = create<BlocorexAppState>()(
         }
       },
 
+      applySupabaseSnapshot: (snapshot) => {
+        set((s) => ({
+          categories: snapshot.categories ?? s.categories,
+          communities: snapshot.communities ?? s.communities,
+          events: snapshot.events ?? s.events,
+          eventRegistrations: snapshot.eventRegistrations ?? s.eventRegistrations,
+          reports: snapshot.reports ?? s.reports,
+          registeredUsers: snapshot.registeredUsers ?? s.registeredUsers,
+          realtimeLogs: snapshot.realtimeLogs ?? s.realtimeLogs,
+          lastSyncedAt: new Date().toISOString(),
+        }));
+      },
+
       loginWithEmail: (email, name, requestedRole = "member") => {
         const lower = email.toLowerCase().trim();
         const matchedPublic = [...get().registeredUsers, ...SEED_USERS].find(
@@ -274,6 +300,7 @@ export const useBlocorexStore = create<BlocorexAppState>()(
           currentUser: created,
           registeredUsers: [...s.registeredUsers, created],
         }));
+        pushProfileToSupabase(created);
         return created;
       },
 
@@ -302,6 +329,7 @@ export const useBlocorexStore = create<BlocorexAppState>()(
                 )
               : [...s.registeredUsers, updatedUser],
           }));
+          pushProfileToSupabase(updatedUser);
           return updatedUser;
         }
 
@@ -332,6 +360,7 @@ export const useBlocorexStore = create<BlocorexAppState>()(
           currentUser: created,
           registeredUsers: [...s.registeredUsers, created],
         }));
+        pushProfileToSupabase(created);
         return created;
       },
 
@@ -368,6 +397,7 @@ export const useBlocorexStore = create<BlocorexAppState>()(
             ? s.registeredUsers.map((u) => (u.email.toLowerCase() === lower ? updated : u))
             : [...s.registeredUsers, updated],
         }));
+        pushProfileToSupabase(updated);
         return updated;
       },
 
@@ -393,6 +423,7 @@ export const useBlocorexStore = create<BlocorexAppState>()(
             ? s.registeredUsers.map((u) => (u.email.toLowerCase() === lower ? updated : u))
             : [...s.registeredUsers, updated],
         }));
+        pushProfileToSupabase(updated);
         return updated;
       },
 
@@ -492,16 +523,19 @@ export const useBlocorexStore = create<BlocorexAppState>()(
           user
         );
 
+        const updatedEvent: CommunityEvent = {
+          ...ev,
+          registeredCount: Math.min(ev.capacity, ev.registeredCount + 1),
+        };
         set((s) => ({
           eventRegistrations: [created, ...s.eventRegistrations],
-          events: s.events.map((item) =>
-            item.id === ev.id
-              ? { ...item, registeredCount: Math.min(item.capacity, item.registeredCount + 1) }
-              : item
-          ),
+          events: s.events.map((item) => (item.id === ev.id ? updatedEvent : item)),
           realtimeLogs: [activity, ...s.realtimeLogs].slice(0, 30),
           lastSyncedAt: now,
         }));
+        pushEventRegistrationToSupabase(created);
+        pushEventToSupabase(updatedEvent);
+        pushRealtimeLogToSupabase(activity);
         emitRealtimeBroadcast(activity);
         return created;
       },
@@ -535,30 +569,35 @@ export const useBlocorexStore = create<BlocorexAppState>()(
           state.currentUser
         );
 
+        const updatedReg: EventRegistration = {
+          ...target,
+          status,
+          organizerNote: organizerNote ?? target.organizerNote,
+          updatedAt: now,
+        };
+        let updatedEv: CommunityEvent | undefined;
         set((s) => ({
           eventRegistrations: s.eventRegistrations.map((r) =>
-            r.id === registrationId
-              ? {
-                  ...r,
-                  status,
-                  organizerNote: organizerNote ?? r.organizerNote,
-                  updatedAt: now,
-                }
-              : r
+            r.id === registrationId ? updatedReg : r
           ),
           events: s.events.map((ev) => {
             if (ev.id !== target.eventId) return ev;
             if (!wasCancelled && willCancel) {
-              return { ...ev, registeredCount: Math.max(0, ev.registeredCount - 1) };
+              updatedEv = { ...ev, registeredCount: Math.max(0, ev.registeredCount - 1) };
+              return updatedEv;
             }
             if (wasCancelled && !willCancel) {
-              return { ...ev, registeredCount: Math.min(ev.capacity, ev.registeredCount + 1) };
+              updatedEv = { ...ev, registeredCount: Math.min(ev.capacity, ev.registeredCount + 1) };
+              return updatedEv;
             }
             return ev;
           }),
           realtimeLogs: [activity, ...s.realtimeLogs].slice(0, 30),
           lastSyncedAt: now,
         }));
+        pushEventRegistrationToSupabase(updatedReg);
+        if (updatedEv) pushEventToSupabase(updatedEv);
+        pushRealtimeLogToSupabase(activity);
         emitRealtimeBroadcast(activity);
         return true;
       },
@@ -620,6 +659,8 @@ export const useBlocorexStore = create<BlocorexAppState>()(
           realtimeLogs: [activity, ...s.realtimeLogs].slice(0, 30),
           lastSyncedAt: now,
         }));
+        pushReportToSupabase(created);
+        pushRealtimeLogToSupabase(activity);
         emitRealtimeBroadcast(activity);
         return created;
       },
@@ -652,6 +693,8 @@ export const useBlocorexStore = create<BlocorexAppState>()(
             realtimeLogs: [activity, ...state.realtimeLogs].slice(0, 30),
             lastSyncedAt: now,
           });
+          pushCommunityToSupabase(updated);
+          pushRealtimeLogToSupabase(activity);
           emitRealtimeBroadcast(activity);
           return updated;
         }
@@ -709,6 +752,8 @@ export const useBlocorexStore = create<BlocorexAppState>()(
           realtimeLogs: [activity, ...state.realtimeLogs].slice(0, 30),
           lastSyncedAt: now,
         });
+        pushCommunityToSupabase(created);
+        pushRealtimeLogToSupabase(activity);
         emitRealtimeBroadcast(activity);
         return created;
       },
@@ -751,6 +796,8 @@ export const useBlocorexStore = create<BlocorexAppState>()(
             realtimeLogs: [activity, ...state.realtimeLogs].slice(0, 30),
             lastSyncedAt: now,
           });
+          pushEventToSupabase(updated);
+          pushRealtimeLogToSupabase(activity);
           emitRealtimeBroadcast(activity);
           return updated;
         }
@@ -794,6 +841,8 @@ export const useBlocorexStore = create<BlocorexAppState>()(
           realtimeLogs: [activity, ...state.realtimeLogs].slice(0, 30),
           lastSyncedAt: now,
         });
+        pushEventToSupabase(created);
+        pushRealtimeLogToSupabase(activity);
         emitRealtimeBroadcast(activity);
         return created;
       },
@@ -825,6 +874,8 @@ export const useBlocorexStore = create<BlocorexAppState>()(
           realtimeLogs: [activity, ...state.realtimeLogs].slice(0, 30),
           lastSyncedAt: now,
         });
+        removeEventFromSupabase(eventId);
+        pushRealtimeLogToSupabase(activity);
         emitRealtimeBroadcast(activity);
         return true;
       },
@@ -878,6 +929,7 @@ export const useBlocorexStore = create<BlocorexAppState>()(
           `Komunitas "${target?.name || communityId}" ${statusLabel}`,
           state.currentUser
         );
+        const updatedComm = target ? { ...target, status, reviewNote } : undefined;
         set({
           communities: state.communities.map((c) =>
             c.id === communityId ? { ...c, status, reviewNote } : c
@@ -885,17 +937,24 @@ export const useBlocorexStore = create<BlocorexAppState>()(
           realtimeLogs: [activity, ...state.realtimeLogs].slice(0, 30),
           lastSyncedAt: now,
         });
+        if (updatedComm) pushCommunityToSupabase(updatedComm);
+        pushRealtimeLogToSupabase(activity);
         emitRealtimeBroadcast(activity);
       },
 
       saveCategory: (data) => {
         const state = get();
         if (data.id) {
+          const existing = state.categories.find((c) => c.id === data.id);
+          const updatedCat = existing
+            ? { ...existing, name: data.name, description: data.description }
+            : undefined;
           set({
             categories: state.categories.map((c) =>
               c.id === data.id ? { ...c, name: data.name, description: data.description } : c
             ),
           });
+          if (updatedCat) pushCategoryToSupabase(updatedCat);
           return;
         }
         const slug = slugify(data.name) || `kategori-${Date.now()}`;
@@ -909,17 +968,23 @@ export const useBlocorexStore = create<BlocorexAppState>()(
           tintHex: "#EFF6FF",
         };
         set({ categories: [...state.categories, created] });
+        pushCategoryToSupabase(created);
       },
 
-      deleteCategory: (categoryId) =>
+      deleteCategory: (categoryId) => {
         set((s) => ({
           categories: s.categories.filter((c) => c.id !== categoryId),
-        })),
+        }));
+        removeCategoryFromSupabase(categoryId);
+      },
 
-      updateReportStatus: (reportId, status) =>
+      updateReportStatus: (reportId, status) => {
+        const target = get().reports.find((r) => r.id === reportId);
         set((s) => ({
           reports: s.reports.map((r) => (r.id === reportId ? { ...r, status } : r)),
-        })),
+        }));
+        if (target) pushReportToSupabase({ ...target, status });
+      },
 
       resetDemoData: () => {
         const now = new Date().toISOString();

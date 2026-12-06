@@ -8,10 +8,12 @@ import {
   type BroadcastPayload,
 } from "@/lib/blocorex-store";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
+import { fetchAndEnsureSupabaseData } from "@/lib/supabase-sync";
 import { useToast } from "@/components/ui/Toast";
 
 export const RealtimeBridge: React.FC = () => {
   const hydrateTabUser = useBlocorexStore((s) => s.hydrateTabUser);
+  const applySupabaseSnapshot = useBlocorexStore((s) => s.applySupabaseSnapshot);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -54,35 +56,65 @@ export const RealtimeBridge: React.FC = () => {
     };
     window.addEventListener("storage", onStorage);
 
+    // Sinkronisasi awal & realtime lintas perangkat dari Supabase PostgreSQL
+    let disposed = false;
+    let syncTimer: number | null = null;
+
+    const pullFromSupabase = async (notifyMsg?: string) => {
+      const snap = await fetchAndEnsureSupabaseData();
+      if (!disposed && snap) {
+        applySupabaseSnapshot(snap);
+        if (notifyMsg) toast(notifyMsg, "info");
+      }
+    };
+
+    const scheduleSupabasePull = (notifyMsg?: string) => {
+      if (syncTimer !== null) window.clearTimeout(syncTimer);
+      syncTimer = window.setTimeout(() => {
+        void pullFromSupabase(notifyMsg);
+      }, 250);
+    };
+
     const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      void pullFromSupabase();
+    }
+
     const channel = supabase
       ? supabase
           .channel("blocorex-db-live")
+          .on("postgres_changes", { event: "*", schema: "public", table: "events" }, () => {
+            scheduleSupabasePull("Agenda kegiatan diperbarui secara realtime");
+          })
+          .on("postgres_changes", { event: "*", schema: "public", table: "communities" }, () => {
+            scheduleSupabasePull("Daftar komunitas diperbarui secara realtime");
+          })
           .on(
             "postgres_changes",
-            { event: "*", schema: "public", table: "events" },
+            { event: "*", schema: "public", table: "event_registrations" },
             () => {
-              toast("Agenda kegiatan diperbarui secara realtime", "info");
+              scheduleSupabasePull();
             }
           )
-          .on(
-            "postgres_changes",
-            { event: "*", schema: "public", table: "communities" },
-            () => {
-              toast("Daftar komunitas diperbarui secara realtime", "info");
-            }
-          )
+          .on("postgres_changes", { event: "*", schema: "public", table: "categories" }, () => {
+            scheduleSupabasePull();
+          })
+          .on("postgres_changes", { event: "*", schema: "public", table: "reports" }, () => {
+            scheduleSupabasePull();
+          })
           .subscribe()
       : null;
 
     return () => {
+      disposed = true;
+      if (syncTimer !== null) window.clearTimeout(syncTimer);
       if (bc) bc.close();
       window.removeEventListener("storage", onStorage);
       if (supabase && channel) {
         void supabase.removeChannel(channel);
       }
     };
-  }, [hydrateTabUser, toast]);
+  }, [hydrateTabUser, applySupabaseSnapshot, toast]);
 
   return null;
 };
